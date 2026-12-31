@@ -1,93 +1,64 @@
-# Lumina Gallery for Moodle
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg"><img src="docs/images/hero-light.svg" width="100%" alt="Lumina Gallery. Not somewhere below. Right on the picture. A photograph of a ridge at dawn has note 1 on the sun and note 2 on a slope. The teacher writes: the sun sits on the right third, the eye starts here."></picture>
 
-An activity in which a class shares photographs and visual work, pins notes to the exact point of a picture, and reviews the
-work of others.
+<p align="center">
+<a href="https://github.com/Fliega/moodle-mod_lumina/releases"><img src="docs/images/button-download.svg" width="124" alt="Download"></a>
+<a href="#one-activity-three-ways-to-look"><img src="docs/images/button-blind.svg" width="168" alt="Blind exhibitions"></a>
+</p>
 
-[![CI](https://github.com/Fliega/moodle-mod_lumina/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fliega/moodle-mod_lumina/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Fliega/moodle-mod_lumina?include_prereleases&label=release)](https://github.com/Fliega/moodle-mod_lumina/releases)
-![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
-[![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+"The light on the left is too hard." Which light? In a forum you have to describe the place. In this Moodle activity you click on it.
+Learners drop their pictures on a page, the class sees them as a wall, and each note sits on the point it is about.
 
-[Features](#features) · [The Lumina suite](#the-lumina-suite) · [Compatibility](#compatibility) · [Installation](#installation) ·
-[Usage](#usage) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md)
+### One activity, three ways to look
 
-![Picture wall of a photography course with search, tags and large previews](docs/screenshots/gallery.png)
+| | Learners | Names |
+|---|---|---|
+| **Shared gallery** | add pictures, like them, pin notes | visible |
+| **Gallery with reviews** | also give one to five stars and a comment to a set number of pictures; those with few reviews come first | visible |
+| **Blind exhibition** | judge the picture, not the person | hidden until a date you choose, with camera settings and groups |
 
-## Overview
+You can approve pictures before others see them, and take a grade from taking part or from the stars.
 
-Learners drop their pictures on the page, add a title and say what can be seen. The pictures appear on a wall that everybody
-can browse, search and open in a large view. There they talk about a picture where it matters: a note sits on the point it is
-about, not in a list below.
+<img src="docs/screenshots/gallery.png" width="440" alt="Picture wall of a photography course with search, tags and large previews">
 
-One activity covers three situations: a shared wall, a gallery in which everybody reviews the work of others, and a blind
-exhibition in which nobody sees whose picture it is.
+<details>
+<summary><b>What happens to the photo of a learner?</b> It stays in your Moodle, and the place it was taken is removed.</summary>
 
-Everything runs inside your Moodle site. The plugin loads nothing from other servers and needs no account elsewhere.
+<br>
 
-## The Lumina suite
+Large pictures are made smaller in the browser before the upload. Location data is removed from the file, unless you allow it for a
+gallery. The address of a picture does not open for somebody who may not see it.
 
-Three plugins that fit together. Each one has its own repository and its own releases.
+Drafts of tags and image descriptions are off by default. If you allow them, the title and the caption go to the AI provider of your
+Moodle. The picture itself is not sent.
 
-| Plugin | What it adds | With this plugin |
-| --- | --- | --- |
-| **Lumina Gallery** (`mod_lumina`) | Activity: shared picture walls, peer reviews, blind exhibitions | This plugin |
-| [Lumina Course Format](https://github.com/Fliega/moodle-format_lumina) (`format_lumina`) | Course page with a banner, progress and a picture card for each section | Optional. Its cards show the newest pictures of your galleries. |
-| [Lumina Filter](https://github.com/Fliega/moodle-filter_lumina) (`filter_lumina`) | Galleries inside of pages, books, labels and forum posts | Optional. It shows pictures of a gallery in any text. |
+</details>
 
-## Features
+<details>
+<summary><b>Limits</b>: pictures only, no video, and "blind" is not perfect</summary>
 
-**Kinds of gallery**
+<br>
 
-- Shared gallery: add pictures, like them, pin notes to them
-- Gallery with reviews: one to five stars and a written comment for a set number of pictures. Pictures with few reviews are
-  offered first, so that all authors get about the same number
-- Blind exhibition: a random number instead of the name, until a date you choose. Camera settings, groups and the order of
-  arrival are hidden, too
+JPEG, PNG and WebP, up to 50 megapixels, 500 pictures for each person. In a blind exhibition somebody can still recognise a picture
+by what it shows, and its address can hint at the order in which pictures arrived. If a course has fewer learners than reviews are
+required, nobody can finish. The Moodle App opens the activity in the browser.
 
-**Looking at pictures**
+</details>
 
-- Wall without cropped pictures, or one by one in a row that is moved by touch, arrows or keys
-- Large view with zoom, slideshow, camera settings and a link to each picture
-- Before and after: two pictures under one divider
-- Search in title, caption and tags; order by date, likes or title
+**Goes with it, if you like:** the [Lumina Filter](https://github.com/Fliega/moodle-filter_lumina) shows pictures of a gallery in a page, a
+book or a forum post. The [Lumina Course Format](https://github.com/Fliega/moodle-format_lumina) puts the newest ones on the course page.
 
-![Large view of a mountain picture with numbered notes and the discussion beside it](docs/screenshots/notes.png)
-
-**Adding pictures**
-
-- Several JPEG, PNG or WebP files at once, by dropping or choosing them
-- Large pictures are made smaller in the browser before the upload, which helps on slow connections
-- A picture without an image description can be uploaded, and its author is reminded to add one
-- The place where a picture was taken is removed from the file. You can switch this off for a gallery that needs it
-
-**For teachers**
-
-- Approval before others see a picture, with a reason when you reject one
-- Grade for taking part, or from the stars of others, with points or a scale
-- Completion by uploading a picture and by writing all reviews
-- Separate and visible groups, course reset, backup, restore and duplication
-- Optional drafts of tags and image descriptions from the title and caption, see [Privacy](#security-and-privacy)
-
-![Review form with stars and a comment beside the picture](docs/screenshots/review.png)
-
-## Compatibility
-
-| | |
-| --- | --- |
-| Component | `mod_lumina` |
-| Install path | `mod/lumina` |
-| Moodle | 4.5 LTS to 5.3 LTS |
-| PHP | 8.1 or later, as required by the Moodle release |
-| Databases | PostgreSQL, MariaDB and MySQL 8.4 (tested) |
-| Release | 1.0.0 (stable) |
-| Dependencies | None |
-
-The PHP extension GD is needed, as for Moodle itself. If it can write WebP, previews are stored in this smaller format.
+**Install:** Moodle 4.5 to 5.3. Upload the [ZIP](https://github.com/Fliega/moodle-mod_lumina/releases) under *Site administration >
+Plugins > Install plugins*, then add the activity *Lumina gallery* to a course. It needs no other plugin and no outside account.
 
 ## Quality
 
+<details>
+<summary>91 unit tests, and a course with 60 learners and 470 pictures. Not tried on real phones or with a full class at once.</summary>
+
+<br>
+
 | What | How much (version 1.0.0) |
-| --- | --- |
+|---|---|
 | Unit tests | 91 tests with 355 checks, on Moodle 4.5, 5.0 and 5.3, each with PostgreSQL, MariaDB and MySQL 8.4 |
 | Browser tests | 8 scenarios with 123 steps, on Moodle 4.5 and 5.3 in Chrome and Firefox, and on 5.0 in Chrome |
 | Accessibility | Automatic WCAG 2.2 AA checks of wall, large view and reviews, within the browser tests |
@@ -100,73 +71,10 @@ The PHP extension GD is needed, as for Moodle itself. If it can write WebP, prev
 | Appearance | Looked at from 390 to 1920 pixels wide, in light and dark mode and in a language written from right to left, and with the Classic theme of Moodle 4.5 |
 
 Safari was tried with its engine WebKit only. Not tested: real phones and tablets, a screen reader used by a person, and a full
-class at the same moment.
-The figures come from test sites and do not replace a trial on your own site. The [test plan](docs/TEST_PLAN.md) describes the
-cases and the test data.
+class at the same moment. The [test plan](docs/TEST_PLAN.md) has the cases for a trial on your own site.
 
-## Installation
+</details>
 
-1. Download the ZIP file from the [releases page](https://github.com/Fliega/moodle-mod_lumina/releases) and upload it under
-   *Site administration > Plugins > Install plugins*. Alternatively, copy the plugin to `mod/lumina` (`public/mod/lumina` in
-   Moodle 5.1 and later).
-2. Open *Site administration > Notifications* and complete the installation.
+---
 
-There is one site setting: whether teachers may switch on drafts of tags and image descriptions. It is off after the
-installation.
-
-## Usage
-
-1. Add the activity *Lumina gallery* to a course and choose the kind of gallery.
-2. Set how many pictures each learner may add, and whether you want to approve them first.
-3. For galleries with reviews and blind exhibitions, set the number of reviews and how the grade is made.
-4. Learners open the gallery, choose *Add pictures* and drop their files on the page.
-5. Pictures that wait for you are under *To approve*.
-
-To show pictures of a gallery in a page or a forum post, install the
-[Lumina Filter](https://github.com/Fliega/moodle-filter_lumina). The gallery then offers the code to copy.
-
-## Capabilities
-
-| Capability | Default roles | Purpose |
-| --- | --- | --- |
-| `mod/lumina:addinstance` | Editing teacher, manager | Add the activity |
-| `mod/lumina:view` | Everybody, guests included | Look at the gallery |
-| `mod/lumina:upload` | Student, teacher, editing teacher, manager | Add pictures, change and delete the own ones |
-| `mod/lumina:critique` | Student, teacher, editing teacher, manager | Like, pin notes, write reviews |
-| `mod/lumina:moderate` | Teacher, editing teacher, manager | Approve, change and delete pictures of others, see hidden names |
-
-## Security and privacy
-
-- Each file is checked again when it is requested. An address that was copied does not open for somebody who may not see
-  the picture.
-- Pictures are recognised by their content, not by the name of the file. SVG is not accepted, because it can contain scripts.
-- Location and other hidden data are removed on the server as well, so a changed browser cannot keep them by accident.
-- Reviews are visible to the author of the picture and to teachers only.
-- With separate groups, learners see pictures of their own group and of teachers. Somebody in no group sees their own.
-- The Privacy API is implemented with export and deletion for pictures, notes, likes and reviews.
-- Drafts of tags and image descriptions are off by default. If the site and the gallery allow them, the title and the caption
-  of a new picture go to the AI provider set up in Moodle. The picture itself is not sent. The author decides whether to use
-  the draft.
-
-## Known limitations
-
-- Pictures only, no video. One picture can have up to 50 megapixels and is stored with at most 2560 pixels on the longer
-  side, unless the gallery allows full size.
-- Up to 500 pictures and 40 notes on one picture for each person, 8 tags for each picture.
-- In a blind exhibition, somebody can still recognise a picture by its content, and the address of a file can hint at the
-  order in which pictures arrived.
-- If a course has fewer learners than the number of reviews requires, nobody can finish all of them.
-- The Moodle App opens the activity in the browser.
-
-## Support and contributing
-
-- Questions, bug reports and feature requests: [SUPPORT.md](SUPPORT.md)
-- Security problems: [SECURITY.md](SECURITY.md)
-- Development and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md), [test plan](docs/TEST_PLAN.md)
-- Version history: [CHANGELOG.md](CHANGELOG.md)
-- Notes on upgrades: [UPGRADING.md](UPGRADING.md)
-
-## License
-
-Copyright 2026 [Fliega](http://fliega.com). Licensed under the [GNU General Public License v3 or later](LICENSE).
-Provided without warranty; use at your own risk.
+[Reference](docs/reference.md) | [Changes](CHANGELOG.md) | [Upgrading](UPGRADING.md) | [Help](SUPPORT.md) | [Security](SECURITY.md) | [Contribute](CONTRIBUTING.md) | [GPL v3 or later](LICENSE), by [Fliega](http://fliega.com), no warranty
