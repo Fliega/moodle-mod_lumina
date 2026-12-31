@@ -57,18 +57,18 @@ Plugins > Install plugins*, then add the activity *Lumina gallery* to a course. 
 
 <br>
 
-| What | How much (version 1.0.0) |
+| What | How much (version 1.0.1; the rows marked * were measured with 1.0.0) |
 |---|---|
-| Unit tests | 91 tests with 355 checks, on Moodle 4.5, 5.0 and 5.3, each with PostgreSQL, MariaDB and MySQL 8.4 |
-| Browser tests | 8 scenarios with 123 steps, on Moodle 4.5 and 5.3 in Chrome and Firefox, and on 5.0 in Chrome |
-| Accessibility | Automatic WCAG 2.2 AA checks of wall, large view and reviews, within the browser tests |
-| Trial with a full course | 60 learners, four galleries with 470 pictures, on Moodle 4.5, 5.0 and 5.3 |
-| Speed in this trial | Pages open in 0.2 to 0.5 seconds for one person (Moodle 4.5 and 5.3). A list needs 7 to 13 database queries, for 24 pictures as well as for 60 |
-| Backup | Course of the trial saved and restored: all pictures, notes, reviews and grades in the copy |
-| Failures | Server refuses, answers with error 503, does not answer, session ended, somebody else logged in: no text lost |
-| Access | Changed addresses and numbers tried as a learner of another group and without login |
-| Drafts of tags | Local model qwen2.5 with 7 billion parameters, texts in two languages and one with a planted instruction |
-| Appearance | Looked at from 390 to 1920 pixels wide, in light and dark mode and in a language written from right to left, and with the Classic theme of Moodle 4.5 |
+| Unit tests | 91 tests with 355 checks, Moodle 5.3 (PostgreSQL, MariaDB) and 4.5 (PostgreSQL) |
+| Browser tests | 8 scenarios with 123 steps in Firefox on Moodle 5.3; in Chrome with version 1.0.0 |
+| Accessibility * | Automatic WCAG 2.2 AA checks of wall, large view and reviews, within the browser tests |
+| Trial with a full course * | 60 learners, four galleries with 470 pictures, on Moodle 4.5, 5.0 and 5.3 |
+| Speed in this trial * | Pages open in 0.2 to 0.5 seconds for one person (Moodle 4.5 and 5.3). A list needs 7 to 13 database queries, for 24 pictures as well as for 60 |
+| Backup * | Course of the trial saved and restored: all pictures, notes, reviews and grades in the copy |
+| Failures * | Server refuses, answers with error 503, does not answer, session ended, somebody else logged in: no text lost |
+| Access * | Changed addresses and numbers tried as a learner of another group and without login |
+| Drafts of tags * | Local model qwen2.5 with 7 billion parameters, texts in two languages and one with a planted instruction |
+| Appearance * | Looked at from 390 to 1920 pixels wide, in light and dark mode and in a language written from right to left, and with the Classic theme of Moodle 4.5 |
 
 Safari was tried with its engine WebKit only. Not tested: real phones and tablets, a screen reader used by a person, and a full
 class at the same moment. The [test plan](docs/TEST_PLAN.md) has the cases for a trial on your own site.

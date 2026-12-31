@@ -26,8 +26,10 @@
  * Starts a comparison.
  *
  * @param {HTMLElement} root Element of the template compare_slider
+ * @param {Object|null} item The picture. Without a known size, the frame takes the proportions of the loaded file.
+ * @param {Function|null} resized Called when the size has become known
  */
-export const init = (root) => {
+export const init = (root, item = null, resized = null) => {
     const range = root.querySelector('.lumina-compare-range');
     let dragging = false;
 
@@ -63,4 +65,18 @@ export const init = (root) => {
     // The browser moves the hidden field with the arrow keys.
     ['input', 'change'].forEach(name => range.addEventListener(name, () => show(Number(range.value))));
     show(50);
+
+    if (item?.measured === false) {
+        const image = root.querySelector('.lumina-compare-after');
+        const measure = () => {
+            if (image.naturalWidth && image.naturalHeight) {
+                item.width = image.naturalWidth;
+                item.height = image.naturalHeight;
+                root.style.setProperty('--lumina-ratio', `${item.width} / ${item.height}`);
+                resized?.();
+            }
+        };
+        image.addEventListener('load', measure, {once: true});
+        measure();
+    }
 };

@@ -242,7 +242,7 @@ class Lightbox {
         this.button('pin').disabled = this.comparing;
         this.fit();
         if (this.comparing) {
-            initCompare(canvas.firstElementChild);
+            initCompare(canvas.firstElementChild, item, () => this.item === item && this.fit());
         }
     }
 

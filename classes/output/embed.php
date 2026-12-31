@@ -80,7 +80,8 @@ class embed implements \core\output\renderable, \core\output\templatable {
     /**
      * Pictures from addresses.
      *
-     * @param array $pictures Each with url and alt, and optionally caption, width and height
+     * @param array $pictures Each with url and alt, and optionally caption, width and height. The key scaled says that these
+     *     are the measures in the text, and that the file may be larger.
      * @param string $layout Two pictures are needed for a comparison: first "before", then "after"
      * @param string $title
      * @return self
@@ -88,6 +89,8 @@ class embed implements \core\output\renderable, \core\output\templatable {
     public static function from_pictures(array $pictures, string $layout, string $title = ''): self {
         $items = [];
         foreach (array_values($pictures) as $index => $picture) {
+            // One measure alone says nothing about the proportions.
+            $known = !empty($picture['width']) && !empty($picture['height']);
             $items[] = [
                 'id' => $index + 1,
                 'thumb' => $picture['url'],
@@ -97,9 +100,9 @@ class embed implements \core\output\renderable, \core\output\templatable {
                 'title' => (string) ($picture['alt'] ?? ''),
                 'alt' => (string) ($picture['alt'] ?? ''),
                 'caption' => (string) ($picture['caption'] ?? ''),
-                'width' => (int) ($picture['width'] ?? 0) ?: 4,
-                'height' => (int) ($picture['height'] ?? 0) ?: 3,
-                'measured' => !empty($picture['width']) && !empty($picture['height']),
+                'width' => $known ? (int) $picture['width'] : 4,
+                'height' => $known ? (int) $picture['height'] : 3,
+                'measured' => $known && empty($picture['scaled']),
                 'tags' => [],
                 'exif' => [],
                 'before' => null,
