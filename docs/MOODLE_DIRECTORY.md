@@ -10,7 +10,7 @@ Photo gallery activity for Moodle: students upload pictures to a shared wall, pi
 
 ## Description
 
-`Activity` `mod/lumina`
+`Activity [mod/lumina]`
 
 The photos of the whole class on one wall, with comments on the exact spot. Lumina Gallery is a Moodle activity for photography, design, medicine or excursions. It is the centre of the Lumina suite and needs no other plugin.
 
