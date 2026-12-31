@@ -59,7 +59,7 @@ By default, students and teachers add pictures, write notes and reviews. Teacher
 
 ### Privacy and GDPR
 
-The place where a photo was taken is removed from the file, in the browser and again on the server. Each file is checked when it is requested, so a copied address does not open for people who may not see the picture. The Moodle Privacy API is implemented with export and deletion. The plugin loads nothing from other servers.
+The plugin stores what people add: pictures with title, caption, description and camera settings, notes, likes, stars and written reviews, each with its author. The place where a photo was taken is removed from the file, in the browser and again on the server. Each file is checked when it is requested, so a copied address does not open for people who may not see the picture. The Moodle Privacy API is implemented with export and deletion. The plugin loads nothing from other servers.
 
 Teachers can allow drafts of tags and image descriptions. This is off by default and uses the AI provider set up in Moodle. Only title and caption are sent, never the picture, and the author decides whether to use the draft.
 
