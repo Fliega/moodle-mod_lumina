@@ -32,7 +32,7 @@ php admin/tool/behat/cli/run.php --tags=@mod_lumina
 ```
 
 The [test plan](docs/TEST_PLAN.md) has the cases to try by hand, the test data and the trial with a full course. Add a case for
-each new feature and each fixed bug. The [developer guide](docs/DEVELOPER.md) explains how the code is organised.
+each new feature and each fixed bug.
 
 ## License
 
