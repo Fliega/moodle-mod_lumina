@@ -10,45 +10,22 @@ Photo gallery activity for Moodle: students upload pictures to a shared wall, pi
 
 ## Description
 
-The biology class comes back from the field with 80 photos of beetles. You open a forum for them. By the evening there are 80 attachments, and a comment that says "I think the thing on the left is not an antenna". Which photo? And left of what?
+`Activity` `mod/lumina`
 
-Lumina Gallery is a Moodle activity for courses that work with pictures: photography, design, architecture, medicine, excursions. Students drop their photos on a page, and the class sees them together on one wall. A note is pinned to the spot it is about, and others can answer it there.
+The photos of the whole class on one wall, with comments on the exact spot. Lumina Gallery is a Moodle activity for photography, design, medicine or excursions. It is the centre of the Lumina suite and needs no other plugin.
 
-**A round of peer review**
+**Highlights**
 
-Choose "Gallery with reviews" and ask for three reviews from each student. A review is one to five stars and a comment. Pictures with few reviews are offered first, so that nobody is left out.
+- **Photo wall**: students drop their pictures on the page and see them together
+- **Notes on a point**: pin a comment to the spot it is about, and others answer there
+- **Peer review**: stars and a comment for a set number of classmates' pictures
+- **Blind exhibition**: names stay hidden until the day you choose
+- **Before and after**: two pictures under one divider
+- **Safe photos**: location data is removed, and you can approve pictures first
+- **With filter_lumina**: shows galleries inside pages, books and forum posts. It needs mod_lumina
+- **With format_lumina**: a course page with banner and cards that shows the newest pictures. Optional, and it also works alone
 
-Say Mira's photo gets 4, 5 and 3 stars. The average is 4 of 5, which gives 8 points out of 10. Mira gets them only after writing three reviews for others. If you do not want students to give the grade, choose "Taking part": then a picture and all the reviews earn full marks.
-
-**And if they all give their friends five stars?**
-
-Use the blind exhibition. The names are hidden until a day you choose, as are the camera settings. Teachers still see them. It is not perfect: a student may recognise the balcony of a friend.
-
-**What about photos taken at home?**
-
-Phones write the place into each picture. The gallery removes it, in the browser and again on the server, unless you decide otherwise for one gallery. You can also look at each picture before the others do, and send it back with a reason.
-
-A copied address does not help to get in. The file opens only for people who may see the picture.
-
-**For teachers in a hurry**
-
-Large photos are made smaller before the upload, which helps with a slow connection. Two pictures can be put under one divider, before and after a renovation for example. With separate groups, each group has its own pictures. The activity can count as complete once a picture is uploaded or the reviews are written.
-
-**Not for video**
-
-JPEG, PNG and WebP files only, up to 50 megapixels. If the course has fewer students than the reviews need, nobody can finish, so count first. In the Moodle app the gallery opens in the browser. I have tried it with 60 learners and 470 pictures, but not with a whole class uploading at the same moment, and not on real phones.
-
-**Two more plugins with the same name**
-
-The gallery needs neither of them. The filter filter_lumina shows pictures of a gallery in a page, a book or a forum post, and it needs the gallery, so install mod_lumina before it. The course format format_lumina gives the course page a banner and cards, and shows the three newest pictures of your galleries there. It also works without the gallery, and you can add it at any time.
-
-**Installing and trying it**
-
-Upload the ZIP file, add the activity Lumina gallery to a test course, and drop in a few holiday photos. The one setting for the whole site is about drafts of tags and image descriptions, and it is off.
-
-**What is stored, and the one thing that can leave your site**
-
-Pictures, texts, notes, likes and reviews are stored with their author, and Moodle can export or delete them on request. If you allow the drafts, the title and caption of a picture go to the AI provider of your site. The picture itself is never sent, and the author decides whether to use the draft. Without this, nothing goes to another server.
+*Limits: JPEG, PNG and WebP pictures only, no video. In the Moodle app it opens in the browser. Not yet tried on real phones or with a whole class uploading at the same moment.*
 
 ## Pictures
 
