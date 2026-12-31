@@ -1,0 +1,49 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/note
+
+    One note or answer.
+
+    Context variables required for this template:
+    * id, text, time, instructor, byauthor, author, canedit, candelete
+
+    Example context (json):
+    {
+        "id": 3,
+        "text": "The horizon leads the eye.",
+        "time": "1/02/26, 10:15",
+        "instructor": true,
+        "byauthor": false,
+        "author": {"name": "Marcus Vance", "picture": "", "initials": "MV", "anonymous": false},
+        "canedit": true,
+        "candelete": true
+    }
+}}
+<div class="lumina-note" data-note="{{id}}">
+    <div class="lumina-note-head">
+        {{#author}}{{> mod_lumina/person }}<strong>{{name}}</strong>{{/author}}
+        {{#instructor}}<span class="lumina-role is-teacher">{{#str}}teacher, mod_lumina{{/str}}</span>{{/instructor}}
+        {{^instructor}}{{#byauthor}}<span class="lumina-role">{{#str}}author, mod_lumina{{/str}}</span>{{/byauthor}}{{/instructor}}
+        <span class="lumina-time">{{time}}</span>
+    </div>
+    <p class="lumina-note-text" data-lumina-region="notetext">{{text}}</p>
+    <div class="lumina-note-tools">
+        {{#canedit}}<button type="button" class="lumina-link" data-lumina-action="changenote">{{#str}}edit{{/str}}</button>{{/canedit}}
+        {{#candelete}}<button type="button" class="lumina-link" data-lumina-action="deletenote">{{#str}}delete{{/str}}</button>{{/candelete}}
+    </div>
+</div>

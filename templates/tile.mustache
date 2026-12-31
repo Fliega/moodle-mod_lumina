@@ -1,0 +1,46 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/tile
+
+    One picture without any controls, for texts and for the row with depth.
+
+    Context variables required for this template:
+    * id, title, alt, width, height, thumb, stage, srcset, measured - The picture. All texts are plain
+
+    Example context (json):
+    {
+        "id": 7,
+        "title": "Golden hour",
+        "alt": "A lake in the evening sun",
+        "width": 1600,
+        "height": 1067,
+        "thumb": "https://example.com/thumb.webp",
+        "stage": "https://example.com/stage.webp",
+        "srcset": "https://example.com/thumb.webp 480w",
+        "before": null
+    }
+}}
+<article class="lumina-tile" data-lumina-item="{{id}}">
+    <a class="lumina-tile-open" href="{{stage}}" data-lumina-action="open">
+        <span class="visually-hidden">{{#title}}{{#str}}openpicture, mod_lumina, {{title}}{{/str}}{{/title}}{{^title}}{{#str}}openuntitled, mod_lumina{{/str}}{{/title}}</span>
+        <img src="{{thumb}}" {{#srcset}}srcset="{{srcset}}" sizes="(max-width: 575px) 92vw, 420px"{{/srcset}}
+            alt="{{alt}}" width="{{width}}" height="{{height}}" loading="lazy" decoding="async">
+        {{#before}}<span class="lumina-badges"><span class="lumina-badge"><i class="fa fa-columns" aria-hidden="true"></i> {{#str}}beforeafter, mod_lumina{{/str}}</span></span>{{/before}}
+        {{#title}}<span class="lumina-tile-title" aria-hidden="true">{{title}}</span>{{/title}}
+    </a>
+</article>

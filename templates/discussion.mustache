@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/discussion
+
+    Review form, notes and received reviews beside the large picture.
+
+    Context variables required for this template:
+    * pins - Notes with number and replies, see mod_lumina/note
+    * haspins, canrespond - State and right to write notes
+    * canreview, stars, myfeedback, reviewed - Own review
+    * canseereviews, reviews, hasreviews, average - Received reviews
+
+    Example context (json):
+    {
+        "pins": [],
+        "haspins": false,
+        "canrespond": true,
+        "canreview": true,
+        "reviewed": false,
+        "myfeedback": "",
+        "stars": [{"value": 1, "checked": false}, {"value": 2, "checked": false}],
+        "canseereviews": false,
+        "hasreviews": false,
+        "average": "",
+        "reviews": []
+    }
+}}
+{{#canreview}}
+<form class="lumina-review" data-lumina-region="review">
+    <h3>{{#str}}yourreview, mod_lumina{{/str}}</h3>
+    <fieldset class="lumina-stars">
+        <legend class="visually-hidden">{{#str}}stars, mod_lumina{{/str}}</legend>
+        {{#stars}}
+        <input type="radio" name="score" id="lumina-star-{{value}}" value="{{value}}" {{#checked}}checked{{/checked}}>
+        <label for="lumina-star-{{value}}"><i class="fa fa-star" aria-hidden="true"></i><span class="visually-hidden">{{#str}}starsof, mod_lumina, {{value}}{{/str}}</span></label>
+        {{/stars}}
+    </fieldset>
+    <label class="lumina-label" for="lumina-feedback">{{#str}}feedback_question, mod_lumina{{/str}}</label>
+    <textarea class="form-control" id="lumina-feedback" name="feedback" rows="4" maxlength="4000">{{myfeedback}}</textarea>
+    <button type="submit" class="btn btn-primary btn-sm">{{#reviewed}}{{#str}}changereview, mod_lumina{{/str}}{{/reviewed}}{{^reviewed}}{{#str}}sendreview, mod_lumina{{/str}}{{/reviewed}}</button>
+</form>
+{{/canreview}}
+{{#canseereviews}}
+<section class="lumina-reviews">
+    <h3>{{#str}}reviews, mod_lumina{{/str}}{{#hasreviews}} <span class="lumina-average"><i class="fa fa-star" aria-hidden="true"></i> {{average}}</span>{{/hasreviews}}</h3>
+    {{^hasreviews}}<p class="lumina-small">{{#str}}noreviews, mod_lumina{{/str}}</p>{{/hasreviews}}
+    {{#reviews}}
+    <div class="lumina-note">
+        <div class="lumina-note-head">
+            {{#author}}{{> mod_lumina/person }}<strong>{{name}}</strong>{{/author}}
+            <span class="lumina-average"><i class="fa fa-star" aria-hidden="true"></i> {{score}}<span class="visually-hidden"> {{#str}}stars, mod_lumina{{/str}}</span></span>
+            <span class="lumina-time">{{time}}</span>
+        </div>
+        <p class="lumina-note-text">{{feedback}}</p>
+    </div>
+    {{/reviews}}
+</section>
+{{/canseereviews}}
+<section class="lumina-notes">
+    <h3>{{#str}}notes, mod_lumina{{/str}}</h3>
+    {{^haspins}}<p class="lumina-small">{{#canrespond}}{{#str}}nonotes_write, mod_lumina{{/str}}{{/canrespond}}{{^canrespond}}{{#str}}nonotes, mod_lumina{{/str}}{{/canrespond}}</p>{{/haspins}}
+    {{#pins}}
+    <div class="lumina-thread" data-thread="{{id}}">
+        <button type="button" class="lumina-thread-number{{#instructor}} is-teacher{{/instructor}}" data-lumina-action="showpin" data-pin="{{id}}">{{number}}<span class="visually-hidden"> {{#str}}showonpicture, mod_lumina{{/str}}</span></button>
+        <div class="lumina-thread-body">
+            {{> mod_lumina/note }}
+            <div class="lumina-replies">{{#replies}}{{> mod_lumina/note }}{{/replies}}</div>
+            {{#canreply}}<button type="button" class="lumina-link" data-lumina-action="reply">{{#str}}reply, mod_lumina{{/str}}</button>{{/canreply}}
+        </div>
+    </div>
+    {{/pins}}
+</section>

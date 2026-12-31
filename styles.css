@@ -1,0 +1,1695 @@
+/*
+ * This file is part of Moodle - https://moodle.org/
+ *
+ * Moodle is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Moodle is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * @package    mod_lumina
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/*
+ * Design tokens of the Lumina plugins. They are set on .lumina-scope only, so nothing outside changes. The first value
+ * after --bs-* is what Moodle 4.5 uses, whose Bootstrap has no such variables.
+ */
+.lumina-scope {
+    --lumina-radius-sm: 10px;
+    --lumina-radius-md: 16px;
+    --lumina-radius-lg: 22px;
+    --lumina-accent: #2563eb;
+    --lumina-accent-hover: #1d4ed8;
+    --lumina-accent-soft: rgba(37, 99, 235, 0.1);
+    --lumina-heart: #d6244f;
+    --lumina-gold: #b45309;
+    --lumina-glass-bg: rgba(15, 23, 42, 0.78);
+    --lumina-glass-border: rgba(255, 255, 255, 0.14);
+    --lumina-glass-blur: blur(12px);
+    --lumina-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 25px rgba(15, 23, 42, 0.08);
+    --lumina-shadow-hover: 0 22px 40px rgba(15, 23, 42, 0.18);
+    --lumina-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --lumina-surface: var(--bs-body-bg, #fff);
+    --lumina-surface-2: var(--bs-tertiary-bg, #f4f6f9);
+    --lumina-text: var(--bs-body-color, #1d2125);
+    --lumina-text-2: #56606b;
+    --lumina-border: var(--bs-border-color, #dee2e6);
+}
+
+[data-bs-theme="dark"] .lumina-scope {
+    --lumina-accent: #7cb0ff;
+    --lumina-accent-hover: #a5c8ff;
+    --lumina-accent-soft: rgba(124, 176, 255, 0.16);
+    --lumina-heart: #ff7d9c;
+    --lumina-gold: #fbbf24;
+    --lumina-text-2: #b4bdc8;
+    --lumina-shadow-card: 0 10px 25px rgba(0, 0, 0, 0.35);
+    --lumina-shadow-hover: 0 22px 40px rgba(0, 0, 0, 0.55);
+}
+
+.lumina-scope [hidden] {
+    display: none;
+}
+
+.lumina-scope .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.lumina-scope button:focus-visible,
+.lumina-scope a:focus-visible,
+.lumina-coverflow-track:focus-visible,
+.lumina-crosshair:focus-visible {
+    outline: 3px solid var(--lumina-accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Banner, steps and tools above the pictures. */
+.lumina-gallery {
+    position: relative;
+    color: var(--lumina-text);
+}
+
+.lumina-banner {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0 0 1rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--lumina-radius-sm);
+    background: var(--lumina-accent-soft);
+}
+
+.lumina-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--lumina-border);
+    border-radius: var(--lumina-radius-md);
+    background: var(--lumina-surface);
+    box-shadow: var(--lumina-shadow-card);
+}
+
+.lumina-steps ol {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lumina-step {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.lumina-step-dot {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--lumina-border);
+    border-radius: 50%;
+    color: var(--lumina-text-2);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.lumina-step-dot i {
+    display: none;
+}
+
+.lumina-step.is-done .lumina-step-dot {
+    border-color: #15803d;
+    background: #15803d;
+    color: #fff;
+}
+
+.lumina-step.is-done .lumina-step-dot i {
+    display: block;
+}
+
+.lumina-step.is-done .lumina-step-dot b {
+    display: none;
+}
+
+.lumina-step-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+}
+
+.lumina-step-text > span {
+    color: var(--lumina-text-2);
+    font-size: 0.875rem;
+}
+
+.lumina-steps-done {
+    margin: 0;
+    font-weight: 600;
+}
+
+.lumina-steps-done i {
+    color: var(--lumina-gold);
+}
+
+.lumina-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.lumina-toolbar .lumina-add {
+    border-radius: 999px;
+    padding-inline: 1.1rem;
+}
+
+.lumina-search {
+    position: relative;
+    flex: 1 1 14rem;
+    max-width: 24rem;
+    margin-inline-start: auto;
+}
+
+.lumina-search i {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 0.9rem;
+    color: var(--lumina-text-2);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.lumina-search .form-control {
+    padding-inline-start: 2.4rem;
+    border-radius: 999px;
+}
+
+.lumina-sort {
+    margin: 0;
+}
+
+.lumina-sort .form-control {
+    width: auto;
+    border-radius: 999px;
+}
+
+.lumina-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--lumina-surface-2);
+}
+
+.lumina-switch button {
+    width: 2.25rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--lumina-text-2);
+}
+
+.lumina-switch button.is-on {
+    background: var(--lumina-surface);
+    color: var(--lumina-accent-hover);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+}
+
+.lumina-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.9rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--lumina-border);
+}
+
+.lumina-tab {
+    flex: 0 0 auto;
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--lumina-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.lumina-tab:hover {
+    color: var(--lumina-text);
+}
+
+.lumina-tab.is-on {
+    border-bottom-color: var(--lumina-accent);
+    color: var(--lumina-accent-hover);
+}
+
+.lumina-scope .lumina-tab:focus-visible {
+    outline-offset: -3px;
+}
+
+.lumina-tab-count {
+    display: inline-block;
+    min-width: 1.4rem;
+    margin-inline-start: 0.25rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: #b91c1c;
+    color: #fff;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.lumina-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.lumina-chips:empty {
+    display: none;
+}
+
+.lumina-chip {
+    min-height: 28px;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--lumina-border);
+    border-radius: 999px;
+    background: var(--lumina-surface);
+    color: var(--lumina-text);
+    font-size: 0.8125rem;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.lumina-chip span {
+    margin-inline-start: 0.2rem;
+    color: var(--lumina-text-2);
+}
+
+.lumina-chip:hover {
+    border-color: var(--lumina-accent);
+}
+
+.lumina-chip[aria-pressed="true"] {
+    border-color: var(--lumina-accent);
+    background: var(--lumina-accent-soft);
+    font-weight: 600;
+}
+
+.lumina-notice:empty {
+    display: none;
+}
+
+.lumina-notice {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding: 0.7rem 1rem;
+    border-inline-start: 4px solid #15803d;
+    border-radius: var(--lumina-radius-sm);
+    background: var(--lumina-surface-2);
+    scroll-margin: 6rem;
+}
+
+.lumina-notice.is-error {
+    border-inline-start-color: #dc2626;
+}
+
+.lumina-notice span {
+    flex: 1 1 auto;
+}
+
+.lumina-iconbutton {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--lumina-text-2);
+}
+
+.lumina-iconbutton:hover {
+    background: var(--lumina-surface-2);
+    color: var(--lumina-text);
+}
+
+/* Cards. The script gives each card a number of rows; without it the grid has rows of equal height. */
+.lumina-masonry {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.lumina-masonry.is-ready {
+    grid-auto-rows: 4px;
+    row-gap: 0;
+}
+
+.lumina-masonry.is-ready .lumina-card {
+    padding-bottom: 1.25rem;
+}
+
+.lumina-card {
+    min-width: 0;
+}
+
+.lumina-card-inner {
+    overflow: hidden;
+    border: 1px solid var(--lumina-border);
+    border-radius: var(--lumina-radius-md);
+    background: var(--lumina-surface);
+    box-shadow: var(--lumina-shadow-card);
+    transition: transform 0.35s var(--lumina-ease), box-shadow 0.35s var(--lumina-ease);
+}
+
+.lumina-card-inner:hover,
+.lumina-card-inner:focus-within {
+    box-shadow: var(--lumina-shadow-hover);
+    transform: translateY(-4px);
+}
+
+.lumina-card-open {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--lumina-surface-2);
+}
+
+.lumina-scope .lumina-card-open:focus-visible {
+    outline-offset: -3px;
+}
+
+.lumina-card-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 30rem;
+    object-fit: cover;
+    transition: transform 0.6s var(--lumina-ease);
+}
+
+.lumina-card-inner:hover .lumina-card-image {
+    transform: scale(1.04);
+}
+
+.lumina-badges {
+    position: absolute;
+    top: 0.6rem;
+    inset-inline: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.lumina-badge {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--lumina-glass-border);
+    border-radius: 999px;
+    background: var(--lumina-glass-bg);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    backdrop-filter: var(--lumina-glass-blur);
+}
+
+.lumina-badge.is-pending {
+    background: #92400e;
+}
+
+.lumina-badge.is-rejected {
+    background: #991b1b;
+}
+
+.lumina-badge.is-reviewed {
+    background: #166534;
+}
+
+.lumina-card-body {
+    position: relative;
+    padding: 1.35rem 0.95rem 0.8rem;
+}
+
+/* The author sits half on the picture, as a label. */
+.lumina-card-author {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0.7rem;
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    max-width: calc(100% - 1.4rem);
+    padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+    border-radius: 999px;
+    background: var(--lumina-surface);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transform: translateY(-55%);
+}
+
+.lumina-card-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lumina-avatar {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #334155;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+
+.lumina-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lumina-card-title {
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.lumina-card-caption {
+    display: -webkit-box;
+    margin: 0.2rem 0 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: var(--lumina-text-2);
+    font-size: 0.875rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.lumina-card-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 0.5rem;
+    color: var(--lumina-text-2);
+    font-size: 0.875rem;
+}
+
+.lumina-count:last-child:not(:first-child) {
+    margin-inline-start: auto;
+}
+
+.lumina-like {
+    min-width: 2.5rem;
+    min-height: 1.9rem;
+    margin-inline-start: -0.4rem;
+    padding: 0.15rem 0.45rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+}
+
+.lumina-like:not(:disabled):hover {
+    background: var(--lumina-surface-2);
+}
+
+.lumina-like.is-on i {
+    color: var(--lumina-heart);
+}
+
+.lumina-like.is-new i {
+    animation: lumina-beat 0.45s var(--lumina-ease);
+}
+
+.lumina-like.is-large {
+    margin: 0;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--lumina-border);
+    font-size: 1rem;
+}
+
+@keyframes lumina-beat {
+    40% {
+        transform: scale(1.45);
+    }
+}
+
+.lumina-card-moderate {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--lumina-border);
+}
+
+.lumina-card.is-leaving .lumina-card-inner {
+    transform: scale(0.94);
+}
+
+.lumina-empty {
+    padding: 4rem 1rem;
+    color: var(--lumina-text-2);
+    text-align: center;
+}
+
+.lumina-empty i {
+    margin-bottom: 0.75rem;
+    font-size: 3rem;
+}
+
+.lumina-more {
+    padding: 1.5rem 0;
+    text-align: center;
+}
+
+/* Upload panel. */
+.lumina-uploader {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--lumina-border);
+    border-radius: var(--lumina-radius-lg);
+    background: var(--lumina-surface);
+    box-shadow: var(--lumina-shadow-card);
+    scroll-margin: 5rem;
+}
+
+.lumina-drop {
+    padding: 2rem 1rem;
+    border: 2px dashed var(--lumina-border);
+    border-radius: var(--lumina-radius-md);
+    background: var(--lumina-surface-2);
+    text-align: center;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.lumina-drop.is-over {
+    border-color: var(--lumina-accent);
+    background: var(--lumina-accent-soft);
+}
+
+.lumina-drop-icon {
+    color: var(--lumina-accent-hover);
+    font-size: 2.25rem;
+}
+
+.lumina-drop-text {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.lumina-drop-hint {
+    margin: 0.75rem 0 0;
+    color: var(--lumina-text-2);
+    font-size: 0.875rem;
+}
+
+.lumina-uploader.has-queue .lumina-drop {
+    padding: 0.9rem;
+}
+
+.lumina-uploader.has-queue .lumina-drop-icon,
+.lumina-uploader.has-queue .lumina-drop-text {
+    display: none;
+}
+
+.lumina-queue-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--lumina-border);
+}
+
+.lumina-queue-preview {
+    position: relative;
+    flex: 0 0 9rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--lumina-radius-sm);
+    background: var(--lumina-surface-2);
+}
+
+.lumina-queue-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lumina-queue-state {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 0.15rem 0.4rem;
+    background: var(--lumina-glass-bg);
+    color: #fff;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.lumina-queue-state:empty {
+    display: none;
+}
+
+.lumina-queue-fields {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1rem;
+    min-width: 0;
+}
+
+.lumina-field.is-wide,
+.lumina-progress,
+.lumina-queue-message {
+    grid-column: 1 / -1;
+}
+
+.lumina-field label,
+.lumina-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.lumina-queue-message {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.lumina-queue-message:empty {
+    display: none;
+}
+
+.lumina-queue-row.is-failed .lumina-queue-message {
+    color: var(--bs-danger-text-emphasis, #a61e1e);
+    font-weight: 600;
+}
+
+.lumina-progress {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--lumina-surface-2);
+}
+
+.lumina-progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--lumina-accent);
+    transition: width 0.25s linear;
+}
+
+.lumina-uploader-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-top: 1rem;
+}
+
+.lumina-uploader-options {
+    flex: 1 1 18rem;
+}
+
+.lumina-check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 1.75rem;
+}
+
+.lumina-check input {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.lumina-uploader-notes {
+    margin: 0.35rem 0 0;
+    padding: 0;
+    color: var(--lumina-text-2);
+    font-size: 0.875rem;
+    list-style: none;
+}
+
+.lumina-uploader-notes i {
+    width: 1.25rem;
+}
+
+.lumina-uploader-notes .is-warning {
+    color: var(--lumina-text);
+    font-weight: 600;
+}
+
+.lumina-uploader-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Tiles for texts. The width of a tile follows its proportions, so every row is filled and nothing is cut much. */
+.lumina-embed {
+    margin: 1rem 0;
+}
+
+.lumina-embed-empty {
+    padding: 1rem;
+    border: 1px dashed var(--lumina-border);
+    border-radius: var(--lumina-radius-sm);
+    color: var(--lumina-text-2);
+}
+
+.lumina-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.lumina-rows::after {
+    flex: 1000 1 0;
+    content: "";
+}
+
+.lumina-rows .lumina-tile {
+    --lumina-share: 1.33;
+
+    flex: var(--lumina-share) 1 calc(var(--lumina-share) * 190px);
+    height: 230px;
+    max-width: 100%;
+}
+
+.lumina-tile-open {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--lumina-radius-md);
+    background: var(--lumina-surface-2);
+    box-shadow: var(--lumina-shadow-card);
+}
+
+.lumina-tile-open img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    transition: transform 0.6s var(--lumina-ease);
+}
+
+.lumina-tile-open:hover img {
+    transform: scale(1.05);
+}
+
+.lumina-tile-title {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 2rem 0.9rem 0.7rem;
+    overflow: hidden;
+    background: linear-gradient(transparent, rgba(2, 6, 23, 0.82));
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.lumina-tile-open:hover .lumina-tile-title,
+.lumina-tile-open:focus-visible .lumina-tile-title {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .lumina-tile-title {
+        opacity: 1;
+    }
+}
+
+/* Row with depth. */
+.lumina-coverflow {
+    position: relative;
+    padding: 0.5rem 0;
+    overflow: hidden;
+    border-radius: var(--lumina-radius-lg);
+    background: radial-gradient(circle at 50% 20%, #1e293b, #020617 75%);
+}
+
+.lumina-coverflow-track {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem calc(50% - 190px) 2.25rem;
+    overflow-x: auto;
+    perspective: 1100px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.lumina-coverflow-track::-webkit-scrollbar {
+    display: none;
+}
+
+.lumina-scope .lumina-coverflow-track:focus-visible {
+    outline-offset: -4px;
+    outline-color: #7cb0ff;
+}
+
+.lumina-coverflow .lumina-tile {
+    --lumina-flow: 0;
+
+    flex: 0 0 380px;
+    height: 285px;
+    scroll-snap-align: center;
+}
+
+/* rtl:ignore */
+.lumina-coverflow .lumina-tile-open {
+    border-radius: var(--lumina-radius-md);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    transform:
+        translateX(calc(var(--lumina-flow) * -96px))
+        rotateY(calc(var(--lumina-flow) * -38deg))
+        scale(calc(1 - var(--lumina-depth, 0) * 0.16));
+}
+
+.lumina-coverflow .lumina-tile-title {
+    opacity: calc(1 - var(--lumina-depth, 0) * 1.5);
+}
+
+.lumina-round {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--lumina-glass-border);
+    border-radius: 50%;
+    background: var(--lumina-glass-bg);
+    color: #fff;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.lumina-round:hover:not(:disabled) {
+    background: #334155;
+}
+
+.lumina-round:disabled {
+    opacity: 0.35;
+}
+
+.lumina-scope .lumina-round:focus-visible {
+    outline-color: #fff;
+}
+
+.lumina-round[aria-pressed="true"] {
+    background: #fff;
+    color: #0f172a;
+}
+
+.lumina-coverflow .lumina-round,
+.lumina-stage > .lumina-round {
+    position: absolute;
+    top: 50%;
+    z-index: 500;
+    margin-top: -1.375rem;
+}
+
+.lumina-round.is-prev {
+    left: 0.9rem;
+}
+
+.lumina-round.is-next {
+    right: 0.9rem;
+}
+
+.dir-rtl .lumina-round .fa-chevron-left,
+.dir-rtl .lumina-round .fa-chevron-right {
+    transform: scaleX(-1);
+}
+
+/* Before and after. */
+.lumina-compare {
+    --lumina-pos: 50%;
+
+    position: relative;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: var(--lumina-radius-md);
+    background: #020617;
+    aspect-ratio: var(--lumina-ratio);
+    cursor: ew-resize;
+    /* rtl:ignore */
+    direction: ltr;
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.lumina-compare img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.lumina-compare .lumina-compare-before {
+    background: #020617;
+    clip-path: inset(0 calc(100% - var(--lumina-pos)) 0 0);
+}
+
+.lumina-compare-label {
+    position: absolute;
+    top: 0.8rem;
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--lumina-glass-border);
+    border-radius: 999px;
+    background: var(--lumina-glass-bg);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+/* rtl:ignore */
+.lumina-compare-label.is-before {
+    left: 0.8rem;
+}
+
+/* rtl:ignore */
+.lumina-compare-label.is-after {
+    right: 0.8rem;
+}
+
+/* rtl:ignore */
+.lumina-compare-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--lumina-pos);
+    width: 3px;
+    margin-left: -1.5px;
+    background: #fff;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+/* rtl:ignore */
+.lumina-compare-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: #fff;
+    color: #0f172a;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    transform: translate(-50%, -50%);
+}
+
+.lumina-compare-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lumina-compare:focus-within .lumina-compare-knob {
+    outline: 3px solid #7cb0ff;
+    outline-offset: 2px;
+}
+
+/* Large view. It lies above the page and its menus, and below the windows of Moodle that open from it. */
+.lumina-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1045;
+    display: flex;
+    color: var(--lumina-text);
+    background: #020617;
+}
+
+.lumina-stage {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #1e293b, #020617 80%);
+    color: #fff;
+}
+
+.lumina-bar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+}
+
+.lumina-counter {
+    min-width: 0;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lumina-bar-tools {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.lumina-view {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 4.5rem 1.25rem;
+    touch-action: none;
+}
+
+/* rtl:ignore */
+.lumina-canvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translate(var(--lumina-x, 0), var(--lumina-y, 0)) scale(var(--lumina-zoom, 1));
+}
+
+.lumina-canvas.is-smooth {
+    transition: transform 0.35s var(--lumina-ease);
+}
+
+.lumina-canvas > img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    border-radius: 6px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+    cursor: zoom-in;
+    user-select: none;
+}
+
+.lumina-canvas.is-zoomed > img {
+    cursor: grab;
+}
+
+.lumina-canvas.is-entering > img {
+    animation: lumina-enter 0.45s var(--lumina-ease);
+}
+
+.lumina-canvas.is-moving > img {
+    animation: lumina-kenburns 7s linear both;
+}
+
+@keyframes lumina-enter {
+    from {
+        transform: scale(0.965);
+    }
+}
+
+@keyframes lumina-kenburns {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.12) translate(-1.5%, 1.5%);
+    }
+}
+
+.lumina-canvas .lumina-compare {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+}
+
+/* rtl:ignore */
+.lumina-pin {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: -1rem 0 0 -1rem;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    transform: scale(calc(1 / var(--lumina-zoom, 1)));
+}
+
+.lumina-pin.is-teacher {
+    border-color: #1d4ed8;
+    background: #fbbf24;
+    color: #1f2937;
+}
+
+.lumina-pin.is-on::after {
+    position: absolute;
+    inset: -9px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    content: "";
+}
+
+.lumina-canvas.hides-pins .lumina-pin {
+    display: none;
+}
+
+/* rtl:ignore */
+.lumina-crosshair {
+    position: absolute;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem 0 0 -1.375rem;
+    padding: 0;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: rgba(29, 78, 216, 0.55);
+    box-shadow: 0 0 0 2px #1d4ed8;
+    color: #fff;
+    transform: scale(calc(1 / var(--lumina-zoom, 1)));
+}
+
+.lumina-canvas.is-pinning > img {
+    cursor: crosshair;
+}
+
+/* rtl:ignore */
+.lumina-hint {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    z-index: 3;
+    width: max-content;
+    max-width: 90%;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--lumina-glass-border);
+    border-radius: 999px;
+    background: var(--lumina-glass-bg);
+    backdrop-filter: var(--lumina-glass-blur);
+    transform: translateX(-50%);
+}
+
+.lumina-hint:empty {
+    display: none;
+}
+
+.lumina-panel {
+    flex: 0 0 380px;
+    max-width: 100%;
+    padding: 1.25rem;
+    overflow-y: auto;
+    background: var(--lumina-surface);
+    scroll-behavior: smooth;
+}
+
+.lumina-panel:focus {
+    outline: none;
+}
+
+.lumina-panel h3 {
+    margin: 1.5rem 0 0.6rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--lumina-border);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.lumina-details-author {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+}
+
+.lumina-details-title {
+    margin: 0 0 0.4rem;
+    overflow-wrap: anywhere;
+    font-size: 1.3125rem;
+    font-weight: 700;
+}
+
+.lumina-details-caption,
+.lumina-note-text {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.lumina-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.lumina-state {
+    margin: 0 0 0.9rem;
+    padding: 0.6rem 0.9rem;
+    border-inline-start: 4px solid #b45309;
+    border-radius: var(--lumina-radius-sm);
+    background: var(--lumina-surface-2);
+}
+
+.lumina-state.is-rejected {
+    border-inline-start-color: #b91c1c;
+}
+
+.lumina-state blockquote {
+    margin: 0.4rem 0 0;
+    overflow-wrap: anywhere;
+    font-size: 0.9375rem;
+    white-space: pre-line;
+}
+
+.lumina-suggestion {
+    margin: 0 0 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--lumina-radius-md);
+    background: var(--lumina-accent-soft);
+}
+
+.lumina-suggestion p {
+    margin: 0.35rem 0;
+}
+
+.lumina-suggestion p > span {
+    font-weight: 600;
+}
+
+.lumina-small {
+    color: var(--lumina-text-2);
+    font-size: 0.875rem;
+}
+
+.lumina-suggestion .lumina-small {
+    color: var(--lumina-text);
+}
+
+.lumina-exif {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.lumina-exif div {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--lumina-radius-sm);
+    background: var(--lumina-surface-2);
+}
+
+.lumina-exif dt {
+    color: var(--lumina-text-2);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.lumina-exif dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.lumina-stars {
+    display: inline-flex;
+    flex-direction: row;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+}
+
+.lumina-stars input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.lumina-stars label {
+    margin: 0;
+    padding: 0.15rem 0.3rem;
+    color: #b45309;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+[data-bs-theme="dark"] .lumina-stars label {
+    color: #fbbf24;
+}
+
+/* Stars after the chosen one are pale; without a choice all are. */
+.lumina-stars input:checked + label ~ label,
+.lumina-stars:not(:has(input:checked)) label {
+    color: #8a94a0;
+}
+
+.lumina-stars input:focus-visible + label {
+    border-radius: 6px;
+    outline: 3px solid var(--lumina-accent);
+}
+
+.lumina-review textarea,
+.lumina-noteform {
+    margin-bottom: 1rem;
+}
+
+.lumina-noteform textarea {
+    margin-bottom: 0.6rem;
+}
+
+.lumina-code {
+    margin-top: 2rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--lumina-border);
+    border-radius: var(--lumina-radius-md);
+}
+
+.lumina-code summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lumina-code p {
+    margin: 0.5rem 0;
+    color: var(--lumina-text-2);
+}
+
+.lumina-code-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.lumina-code-row input {
+    flex: 1 1 16rem;
+    font-family: monospace;
+}
+
+.lumina-average {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lumina-average i {
+    color: var(--lumina-gold);
+}
+
+.lumina-thread {
+    display: flex;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    scroll-margin: 1rem;
+}
+
+.lumina-thread.is-on .lumina-thread-body {
+    background: var(--lumina-accent-soft);
+}
+
+.lumina-thread-number {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.lumina-thread-number.is-teacher {
+    background: #fbbf24;
+    color: #1f2937;
+}
+
+.lumina-thread-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--lumina-radius-sm);
+    background: var(--lumina-surface-2);
+}
+
+.lumina-note-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    font-size: 0.875rem;
+}
+
+.lumina-note-head .lumina-time {
+    color: var(--lumina-text-2);
+    font-size: 0.8125rem;
+}
+
+.lumina-role {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--lumina-border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.lumina-role.is-teacher {
+    border-color: #fbbf24;
+    background: #fbbf24;
+    color: #1f2937;
+}
+
+.lumina-note-text {
+    margin: 0.4rem 0 0.2rem;
+}
+
+.lumina-replies .lumina-note {
+    margin-top: 0.7rem;
+    padding-inline-start: 0.8rem;
+    border-inline-start: 3px solid var(--lumina-border);
+}
+
+.lumina-link {
+    min-height: 26px;
+    margin-inline-end: 0.75rem;
+    padding: 0.1rem 0;
+    border: 0;
+    background: none;
+    color: var(--lumina-accent-hover);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.lumina-lightbox.is-wide .lumina-panel {
+    display: none;
+}
+
+body.lumina-locked {
+    overflow: hidden;
+}
+
+/* On phones the panel follows below the picture, and the whole view scrolls. */
+@media (max-width: 899px) {
+    .lumina-lightbox {
+        display: block;
+        overflow-y: auto;
+        background: var(--lumina-surface);
+    }
+
+    .lumina-stage {
+        height: 62vh;
+        min-height: 20rem;
+    }
+
+    .lumina-lightbox.is-wide .lumina-stage {
+        height: 100%;
+    }
+
+    .lumina-view {
+        margin: 0 0.5rem 0.75rem;
+    }
+
+    .lumina-bar {
+        padding: 0.5rem;
+    }
+
+    .lumina-bar .is-zoom {
+        display: none;
+    }
+
+    .lumina-bar-tools {
+        gap: 0.3rem;
+    }
+
+    .lumina-bar .lumina-round {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .lumina-round.is-prev {
+        left: 0.4rem;
+    }
+
+    .lumina-round.is-next {
+        right: 0.4rem;
+    }
+
+    .lumina-panel {
+        overflow: visible;
+    }
+}
+
+@media (max-width: 575px) {
+    .lumina-masonry {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lumina-search {
+        flex: 1 1 100%;
+        order: 5;
+        max-width: none;
+    }
+
+    .lumina-queue-row {
+        flex-wrap: wrap;
+        position: relative;
+    }
+
+    .lumina-queue-preview {
+        flex: 0 0 100%;
+        aspect-ratio: 16 / 9;
+    }
+
+    .lumina-queue-row .lumina-iconbutton {
+        position: absolute;
+        top: 1.4rem;
+        right: 0.4rem;
+        background: var(--lumina-glass-bg);
+        color: #fff;
+    }
+
+    .lumina-queue-fields {
+        flex: 1 1 100%;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lumina-uploader-buttons {
+        flex: 1 1 100%;
+    }
+
+    .lumina-uploader-buttons .btn {
+        flex: 1 1 auto;
+    }
+
+    .lumina-coverflow-track {
+        padding-inline: calc(50% - 130px);
+    }
+
+    .lumina-coverflow .lumina-tile {
+        flex-basis: 260px;
+        height: 220px;
+    }
+
+    .lumina-rows .lumina-tile {
+        flex-basis: 100%;
+        height: auto;
+    }
+
+    .lumina-rows .lumina-tile-open img {
+        height: auto;
+        max-height: 24rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lumina-scope,
+    .lumina-scope .lumina-card-inner,
+    .lumina-scope .lumina-card-image,
+    .lumina-scope .lumina-tile-open img,
+    .lumina-scope .lumina-tile-title,
+    .lumina-scope .lumina-canvas.is-smooth,
+    .lumina-scope .lumina-progress span,
+    .lumina-scope .lumina-step-dot,
+    .lumina-scope .lumina-chip,
+    .lumina-scope .lumina-round,
+    .lumina-scope .lumina-drop {
+        transition: none;
+    }
+
+    .lumina-scope .lumina-card-inner:hover,
+    .lumina-scope .lumina-card-inner:focus-within,
+    .lumina-scope .lumina-card-inner:hover .lumina-card-image,
+    .lumina-scope .lumina-tile-open:hover img {
+        transform: none;
+    }
+
+    .lumina-scope .lumina-like.is-new i,
+    .lumina-scope .lumina-canvas > img {
+        animation: none;
+    }
+
+    .lumina-scope .lumina-panel {
+        scroll-behavior: auto;
+    }
+}

@@ -1,0 +1,105 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/details
+
+    Texts and buttons beside the large picture.
+
+    Context variables required for this template:
+    * See mod_lumina/card. Also tags, exif, fromgallery, needsalt, suggestion, moderationnote and the own review
+
+    Example context (json):
+    {
+        "fromgallery": true,
+        "title": "Golden hour",
+        "caption": "Taken at the lake.",
+        "tags": ["lake"],
+        "author": {"name": "Chloe Chen", "picture": "", "initials": "CC", "anonymous": false, "profile": ""},
+        "likes": 12,
+        "liked": true,
+        "canrespond": true,
+        "canedit": false,
+        "canmoderate": false,
+        "pending": false,
+        "rejected": false,
+        "moderationnote": "",
+        "needsalt": false,
+        "suggestion": null,
+        "exif": [{"label": "Camera", "value": "Canon EOS R6"}]
+    }
+}}
+<div class="lumina-details">
+    {{#fromgallery}}
+    <div class="lumina-details-author">
+        {{#author}}
+        {{> mod_lumina/person }}
+        {{#profile}}<a href="{{profile}}">{{name}}</a>{{/profile}}{{^profile}}<span>{{name}}</span>{{/profile}}
+        {{/author}}
+    </div>
+    {{/fromgallery}}
+    <h2 class="lumina-details-title">{{title}}</h2>
+    {{#caption}}<p class="lumina-details-caption">{{caption}}</p>{{/caption}}
+    {{#fromgallery}}
+    <div class="lumina-chips">{{#tags}}<button type="button" class="lumina-chip" data-lumina-action="tag" data-tag="{{.}}">{{.}}</button>{{/tags}}</div>
+    {{#pending}}<p class="lumina-state is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> {{#str}}state_pending, mod_lumina{{/str}}</p>{{/pending}}
+    {{#rejected}}
+    <div class="lumina-state is-rejected">
+        <i class="fa fa-ban" aria-hidden="true"></i> {{#str}}state_rejected, mod_lumina{{/str}}
+        {{#moderationnote}}<blockquote>{{moderationnote}}</blockquote>{{/moderationnote}}
+    </div>
+    {{/rejected}}
+    <div class="lumina-actions">
+        <button type="button" class="lumina-like is-large{{#liked}} is-on{{/liked}}" data-lumina-action="like" aria-pressed="{{#liked}}true{{/liked}}{{^liked}}false{{/liked}}" {{^canrespond}}disabled{{/canrespond}}>
+            <i class="fa {{#liked}}fa-heart{{/liked}}{{^liked}}fa-heart-o{{/liked}}" aria-hidden="true"></i> <span data-lumina-region="likes">{{likes}}</span>
+            <span class="visually-hidden">{{#str}}likes, mod_lumina{{/str}}</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-lumina-action="copylink"><i class="fa fa-link" aria-hidden="true"></i> {{#str}}copylink, mod_lumina{{/str}}</button>
+        {{#canedit}}
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-lumina-action="edit"><i class="fa fa-pencil" aria-hidden="true"></i> {{#str}}edit{{/str}}</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-lumina-action="delete"><i class="fa fa-trash" aria-hidden="true"></i> {{#str}}delete{{/str}}</button>
+        {{/canedit}}
+    </div>
+    {{#canmoderate}}
+    <div class="lumina-actions">
+        {{^pending}}{{^rejected}}<button type="button" class="btn btn-sm btn-outline-danger" data-lumina-action="reject">{{#str}}takeback, mod_lumina{{/str}}</button>{{/rejected}}{{/pending}}
+        {{#pending}}
+        <button type="button" class="btn btn-sm btn-success" data-lumina-action="approve"><i class="fa fa-check" aria-hidden="true"></i> {{#str}}approve, mod_lumina{{/str}}</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-lumina-action="reject">{{#str}}reject, mod_lumina{{/str}}</button>
+        {{/pending}}
+        {{#rejected}}<button type="button" class="btn btn-sm btn-success" data-lumina-action="approve"><i class="fa fa-check" aria-hidden="true"></i> {{#str}}approve, mod_lumina{{/str}}</button>{{/rejected}}
+    </div>
+    {{/canmoderate}}
+    {{#suggestion}}
+    <div class="lumina-suggestion">
+        <strong><i class="fa fa-magic" aria-hidden="true"></i> {{#str}}suggestion, mod_lumina{{/str}}</strong>
+        {{#alt}}<p><span>{{#str}}alttext, mod_lumina{{/str}}:</span> {{alt}}</p>{{/alt}}
+        {{#tags}}<p><span>{{#str}}tags, mod_lumina{{/str}}:</span> {{tags}}</p>{{/tags}}
+        <p class="lumina-small">{{#str}}suggestion_note, mod_lumina{{/str}}</p>
+        <button type="button" class="btn btn-sm btn-primary" data-lumina-action="usesuggestion">{{#str}}suggestion_use, mod_lumina{{/str}}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-lumina-action="dismisssuggestion">{{#str}}suggestion_dismiss, mod_lumina{{/str}}</button>
+    </div>
+    {{/suggestion}}
+    {{^suggestion}}{{#needsalt}}
+    <div class="lumina-suggestion">
+        <strong><i class="fa fa-low-vision" aria-hidden="true"></i> {{#str}}needsalt, mod_lumina{{/str}}</strong>
+        <p class="lumina-small">{{#str}}needsalt_note, mod_lumina{{/str}}</p>
+        <button type="button" class="btn btn-sm btn-primary" data-lumina-action="edit">{{#str}}needsalt_button, mod_lumina{{/str}}</button>
+    </div>
+    {{/needsalt}}{{/suggestion}}
+    <dl class="lumina-exif">{{#exif}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/exif}}</dl>
+    {{/fromgallery}}
+</div>

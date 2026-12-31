@@ -1,0 +1,54 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/lightbox_modal
+
+    The large view. The script fills the stage and the panel for each picture.
+
+    Context variables required for this template:
+    * none
+
+    Example context (json):
+    {
+    }
+}}
+<div class="lumina-scope lumina-lightbox" role="dialog" aria-modal="true" aria-label="{{#str}}lightbox, mod_lumina{{/str}}" hidden>
+    <div class="lumina-stage" data-lumina-region="stage">
+        <div class="lumina-bar">
+            <span class="lumina-counter" data-lumina-region="counter" aria-live="polite"></span>
+            <div class="lumina-bar-tools">
+                <button type="button" class="lumina-round" data-lumina-action="pin" aria-pressed="false" hidden><i class="fa fa-map-marker" aria-hidden="true"></i><span class="visually-hidden">{{#str}}pinnote, mod_lumina{{/str}}</span></button>
+                <button type="button" class="lumina-round" data-lumina-action="togglepins" aria-pressed="true" hidden><i class="fa fa-comments-o" aria-hidden="true"></i><span class="visually-hidden">{{#str}}showpins, mod_lumina{{/str}}</span></button>
+                <button type="button" class="lumina-round" data-lumina-action="togglecompare" aria-pressed="false" hidden><i class="fa fa-columns" aria-hidden="true"></i><span class="visually-hidden">{{#str}}beforeafter, mod_lumina{{/str}}</span></button>
+                <button type="button" class="lumina-round is-zoom" data-lumina-action="zoomout"><i class="fa fa-search-minus" aria-hidden="true"></i><span class="visually-hidden">{{#str}}zoomout, mod_lumina{{/str}}</span></button>
+                <button type="button" class="lumina-round is-zoom" data-lumina-action="zoomin"><i class="fa fa-search-plus" aria-hidden="true"></i><span class="visually-hidden">{{#str}}zoomin, mod_lumina{{/str}}</span></button>
+                <button type="button" class="lumina-round" data-lumina-action="play" aria-pressed="false"><i class="fa fa-play" aria-hidden="true"></i><span class="visually-hidden">{{#str}}slideshow, mod_lumina{{/str}}</span></button>
+                <button type="button" class="lumina-round" data-lumina-action="panel" aria-pressed="true"><i class="fa fa-info" aria-hidden="true"></i><span class="visually-hidden">{{#str}}details, mod_lumina{{/str}}</span></button>
+                <button type="button" class="lumina-round" data-lumina-action="close"><i class="fa fa-times" aria-hidden="true"></i><span class="visually-hidden">{{#str}}closebuttontitle{{/str}}</span></button>
+            </div>
+        </div>
+        <div class="lumina-view" data-lumina-region="view"></div>
+        <button type="button" class="lumina-round is-prev" data-lumina-action="prev"><i class="fa fa-chevron-left" aria-hidden="true"></i><span class="visually-hidden">{{#str}}previouspicture, mod_lumina{{/str}}</span></button>
+        <button type="button" class="lumina-round is-next" data-lumina-action="next"><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="visually-hidden">{{#str}}nextpicture, mod_lumina{{/str}}</span></button>
+        <p class="lumina-hint" data-lumina-region="hint" role="status"></p>
+    </div>
+    <div class="lumina-panel" data-lumina-region="panel" tabindex="-1">
+        <div class="lumina-notice" data-lumina-region="notice" role="alert"></div>
+        <div data-lumina-region="details"></div>
+        <div data-lumina-region="discussion"></div>
+    </div>
+</div>

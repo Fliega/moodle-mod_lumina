@@ -1,0 +1,141 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/gallery_main
+
+    The page of a gallery.
+
+    Context variables required for this template:
+    * uniqid, cmid, groupid - Ids
+    * items, itemsjson, total, hasmore - First pictures
+    * openitem - Picture to open at once, as JSON, or empty
+    * filter, filters, hasfilters, tags, sortable, groupmenu - Tools to find pictures
+    * ingroup - False for a person without a group where groups are separate
+    * blind, blindnote - Hidden names
+    * canupload, upload - See mod_lumina/uploader
+    * progress - See mod_lumina/progress, or null
+    * embedcode - Code of the text filter for teachers, or empty
+
+    Example context (json):
+    {
+        "uniqid": "lumina1",
+        "cmid": 12,
+        "groupid": 0,
+        "items": [],
+        "itemsjson": "[]",
+        "total": 0,
+        "hasmore": false,
+        "openitem": "",
+        "filter": "all",
+        "filters": [{"filter": "all", "name": "All pictures", "active": true, "counted": false, "count": 0}],
+        "hasfilters": true,
+        "tags": [{"tag": "street", "count": 4}],
+        "sortable": true,
+        "groupmenu": "",
+        "ingroup": true,
+        "blind": false,
+        "blindnote": "",
+        "canupload": false,
+        "upload": null,
+        "progress": null,
+        "embedcode": ""
+    }
+}}
+<div class="lumina-scope lumina-gallery" id="{{uniqid}}" data-cmid="{{cmid}}" data-groupid="{{groupid}}" data-filter="{{filter}}"
+    data-hasmore="{{#hasmore}}1{{/hasmore}}" data-total="{{total}}" data-items="{{itemsjson}}" data-open="{{openitem}}">
+    {{#blindnote}}<p class="lumina-banner"><i class="fa fa-user-secret" aria-hidden="true"></i> {{blindnote}}</p>{{/blindnote}}
+    {{^ingroup}}<div class="alert alert-info">{{#str}}nogroup, mod_lumina{{/str}}</div>{{/ingroup}}
+    {{#progress}}{{> mod_lumina/progress }}{{/progress}}
+
+    <div class="lumina-toolbar">
+        {{#canupload}}
+        <button type="button" class="btn btn-primary lumina-add" data-lumina-action="toggleupload" aria-expanded="false" disabled>
+            <i class="fa fa-plus" aria-hidden="true"></i> {{#str}}addpictures, mod_lumina{{/str}}
+        </button>
+        {{/canupload}}
+        <div class="lumina-search">
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input type="search" class="form-control" data-lumina-region="search" maxlength="100" autocomplete="off"
+                placeholder="{{#str}}searchpictures, mod_lumina{{/str}}" aria-label="{{#str}}searchpictures, mod_lumina{{/str}}">
+        </div>
+        {{#sortable}}
+        <label class="lumina-sort">
+            <span class="visually-hidden">{{#str}}sortby, mod_lumina{{/str}}</span>
+            <select class="form-control form-select" data-lumina-region="sort">
+                <option value="newest">{{#str}}sort_newest, mod_lumina{{/str}}</option>
+                <option value="oldest">{{#str}}sort_oldest, mod_lumina{{/str}}</option>
+                <option value="likes">{{#str}}sort_likes, mod_lumina{{/str}}</option>
+                <option value="title">{{#str}}sort_title, mod_lumina{{/str}}</option>
+            </select>
+        </label>
+        {{/sortable}}
+        <div class="lumina-switch" role="group" aria-label="{{#str}}view, mod_lumina{{/str}}">
+            <button type="button" class="is-on" data-lumina-action="viewgrid" aria-pressed="true" title="{{#str}}view_grid, mod_lumina{{/str}}">
+                <i class="fa fa-th-large" aria-hidden="true"></i><span class="visually-hidden">{{#str}}view_grid, mod_lumina{{/str}}</span>
+            </button>
+            <button type="button" data-lumina-action="viewflow" aria-pressed="false" title="{{#str}}view_flow, mod_lumina{{/str}}">
+                <i class="fa fa-film" aria-hidden="true"></i><span class="visually-hidden">{{#str}}view_flow, mod_lumina{{/str}}</span>
+            </button>
+        </div>
+        {{#groupmenu}}<div class="lumina-groups">{{{groupmenu}}}</div>{{/groupmenu}}
+    </div>
+
+    {{#upload}}{{> mod_lumina/uploader }}{{/upload}}
+
+    {{#hasfilters}}
+    <div class="lumina-tabs" role="group" aria-label="{{#str}}filterpictures, mod_lumina{{/str}}">
+        {{#filters}}
+        <button type="button" class="lumina-tab{{#active}} is-on{{/active}}" data-lumina-action="filter" data-filter="{{filter}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">
+            {{name}}{{#counted}} <span class="lumina-tab-count" data-lumina-region="pendingcount" {{^count}}hidden{{/count}}>{{count}}</span>{{/counted}}
+        </button>
+        {{/filters}}
+    </div>
+    {{/hasfilters}}
+    <div class="lumina-chips" data-lumina-region="tags" role="group" aria-label="{{#str}}tags, mod_lumina{{/str}}">
+        {{#tags}}<button type="button" class="lumina-chip" data-lumina-action="tag" data-tag="{{tag}}" aria-pressed="false">{{tag}} <span>{{count}}</span></button>{{/tags}}
+    </div>
+
+    <div class="lumina-notice" data-lumina-region="notice" role="alert"></div>
+    <p class="visually-hidden" data-lumina-region="status" role="status"></p>
+    <div data-lumina-region="results">
+        {{> mod_lumina/masonry_grid }}
+        <div data-lumina-region="flow" hidden></div>
+    </div>
+    <div class="lumina-empty" data-lumina-region="empty" {{#total}}hidden{{/total}}>
+        <i class="fa fa-picture-o" aria-hidden="true"></i>
+        <p data-lumina-region="emptytext">{{#str}}empty_all, mod_lumina{{/str}}</p>
+    </div>
+    <div class="lumina-more" data-lumina-region="more" {{^hasmore}}hidden{{/hasmore}}>
+        <button type="button" class="btn btn-secondary" data-lumina-action="more">{{#str}}loadmore, mod_lumina{{/str}}</button>
+    </div>
+    {{#embedcode}}
+    <details class="lumina-code">
+        <summary>{{#str}}embedcode, mod_lumina{{/str}}</summary>
+        <p>{{#str}}embedcode_help, mod_lumina{{/str}}</p>
+        <div class="lumina-code-row">
+            <input type="text" class="form-control" id="{{uniqid}}-code" value="{{embedcode}}" readonly aria-label="{{#str}}embedcode, mod_lumina{{/str}}">
+            <button type="button" class="btn btn-secondary" data-action="copytoclipboard" data-clipboard-target="#{{uniqid}}-code">{{#str}}copytoclipboard{{/str}}</button>
+        </div>
+    </details>
+    {{/embedcode}}
+</div>
+{{#js}}
+require(['mod_lumina/gallery_controller'], function(Gallery) {
+    Gallery.init('{{uniqid}}');
+});
+{{#embedcode}}require(['core/copy_to_clipboard']);{{/embedcode}}
+{{/js}}

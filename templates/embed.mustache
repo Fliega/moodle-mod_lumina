@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/embed
+
+    Pictures inside of a text or another page.
+
+    Context variables required for this template:
+    * uniqid - Id of the element
+    * cmid - Course module id of the gallery, 0 for other pictures
+    * title - Name for screen readers
+    * itemsjson - The pictures as JSON for the script
+    * items - See mod_lumina/tile
+    * masonry, coverflow, compare - Which layout is used
+    * empty - Whether there is no picture
+
+    Example context (json):
+    {
+        "uniqid": "lumina1",
+        "cmid": 0,
+        "title": "Pictures",
+        "itemsjson": "[]",
+        "items": [],
+        "masonry": true,
+        "coverflow": false,
+        "compare": false,
+        "empty": true
+    }
+}}
+<div class="lumina-scope lumina-embed" id="{{uniqid}}" data-cmid="{{cmid}}" data-items="{{itemsjson}}">
+    {{#empty}}<p class="lumina-embed-empty">{{#str}}embed_empty, mod_lumina{{/str}}</p>{{/empty}}
+    {{^empty}}
+        {{#masonry}}
+        <div class="lumina-rows" role="group" aria-label="{{title}}">
+            {{#items}}{{> mod_lumina/tile }}{{/items}}
+        </div>
+        {{/masonry}}
+        {{#coverflow}}{{> mod_lumina/coverflow_carousel }}{{/coverflow}}
+        {{#compare}}{{#items}}{{> mod_lumina/compare_slider }}{{/items}}{{/compare}}
+    {{/empty}}
+</div>
+{{^empty}}
+{{#js}}
+require(['mod_lumina/embed'], function(Embed) {
+    Embed.init('{{uniqid}}');
+});
+{{/js}}
+{{/empty}}

@@ -1,0 +1,105 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_lumina/card
+
+    One picture in the grid of a gallery.
+
+    Context variables required for this template:
+    * id, title, caption, alt, width, height, thumb, stage, srcset - The picture. All texts are plain
+    * author - See mod_lumina/person
+    * likes, liked, notes, reviews - Reactions
+    * pending, rejected, reviewed, own - State
+    * before - The picture shown as "before", or null
+    * canrespond, canmoderate - Rights
+
+    Example context (json):
+    {
+        "id": 7,
+        "title": "Golden hour",
+        "caption": "Taken at the lake.",
+        "alt": "A lake in the evening sun",
+        "width": 1600,
+        "height": 1067,
+        "thumb": "https://example.com/thumb.webp",
+        "stage": "https://example.com/stage.webp",
+        "srcset": "https://example.com/thumb.webp 480w",
+        "author": {"name": "Chloe Chen", "picture": "", "initials": "CC", "anonymous": false},
+        "likes": 12,
+        "liked": true,
+        "notes": 3,
+        "reviews": 0,
+        "pending": false,
+        "rejected": false,
+        "reviewed": false,
+        "own": false,
+        "before": null,
+        "canrespond": true,
+        "canmoderate": false
+    }
+}}
+<article class="lumina-card" data-lumina-item="{{id}}">
+    <div class="lumina-card-inner">
+        <a class="lumina-card-open" href="{{stage}}" data-lumina-action="open">
+            <span class="visually-hidden">{{#str}}openpicture, mod_lumina, {{title}}{{/str}}</span>
+            <img class="lumina-card-image" src="{{thumb}}" srcset="{{srcset}}" sizes="(max-width: 575px) 92vw, 360px"
+                alt="{{alt}}" width="{{width}}" height="{{height}}" loading="lazy" decoding="async">
+            <span class="lumina-badges">
+                {{#before}}<span class="lumina-badge"><i class="fa fa-columns" aria-hidden="true"></i> {{#str}}beforeafter, mod_lumina{{/str}}</span>{{/before}}
+                {{#pending}}<span class="lumina-badge is-pending"><i class="fa fa-clock-o" aria-hidden="true"></i> {{#str}}status_pending, mod_lumina{{/str}}</span>{{/pending}}
+                {{#rejected}}<span class="lumina-badge is-rejected"><i class="fa fa-ban" aria-hidden="true"></i> {{#str}}status_rejected, mod_lumina{{/str}}</span>{{/rejected}}
+                {{#reviewed}}<span class="lumina-badge is-reviewed"><i class="fa fa-check" aria-hidden="true"></i> {{#str}}status_reviewed, mod_lumina{{/str}}</span>{{/reviewed}}
+            </span>
+        </a>
+        <div class="lumina-card-body">
+            <div class="lumina-card-author">
+                {{#author}}{{> mod_lumina/person }}<span class="lumina-card-name">{{name}}</span>{{/author}}
+            </div>
+            <div class="lumina-card-title">{{title}}</div>
+            {{#caption}}<p class="lumina-card-caption">{{caption}}</p>{{/caption}}
+            <div class="lumina-card-meta">
+                <button type="button" class="lumina-like{{#liked}} is-on{{/liked}}" data-lumina-action="like"
+                    aria-pressed="{{#liked}}true{{/liked}}{{^liked}}false{{/liked}}" {{^canrespond}}disabled{{/canrespond}}>
+                    <i class="fa {{#liked}}fa-heart{{/liked}}{{^liked}}fa-heart-o{{/liked}}" aria-hidden="true"></i>
+                    <span data-lumina-region="likes">{{likes}}</span>
+                    <span class="visually-hidden">{{#str}}likes, mod_lumina{{/str}}</span>
+                </button>
+                <span class="lumina-count" title="{{#str}}notes, mod_lumina{{/str}}">
+                    <i class="fa fa-comment-o" aria-hidden="true"></i>
+                    <span data-lumina-region="notes">{{notes}}</span>
+                    <span class="visually-hidden">{{#str}}notes, mod_lumina{{/str}}</span>
+                </span>
+                {{#reviews}}
+                <span class="lumina-count" title="{{#str}}reviews, mod_lumina{{/str}}">
+                    <i class="fa fa-star-o" aria-hidden="true"></i> {{reviews}}
+                    <span class="visually-hidden">{{#str}}reviews, mod_lumina{{/str}}</span>
+                </span>
+                {{/reviews}}
+            </div>
+            {{#canmoderate}}{{#pending}}
+            <div class="lumina-card-moderate">
+                <button type="button" class="btn btn-sm btn-success" data-lumina-action="approve">
+                    <i class="fa fa-check" aria-hidden="true"></i> {{#str}}approve, mod_lumina{{/str}}
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-lumina-action="reject">
+                    {{#str}}reject, mod_lumina{{/str}}
+                </button>
+            </div>
+            {{/pending}}{{/canmoderate}}
+        </div>
+    </div>
+</article>
