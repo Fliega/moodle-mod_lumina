@@ -113,7 +113,8 @@ final class media_test extends \advanced_testcase {
         $this->assertSame([2560, 1600, 960, 480], $widths);
         $media = (new media_processor(true, true))->process($large);
         $this->assertSame(3000, $media->width);
-        $small = (new media_processor())->process($this->generator()->picture(['type' => 'webp']));
+        $type = function_exists('imagewebp') ? 'webp' : 'png';
+        $small = (new media_processor())->process($this->generator()->picture(['type' => $type]));
         $this->assertSame(120, getimagesize($small->path(media::STAGE))[0]);
     }
 

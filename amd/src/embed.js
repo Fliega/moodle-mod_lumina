@@ -40,7 +40,7 @@ export const init = (id) => {
     }
     root.dataset.ready = '1';
     const items = JSON.parse(root.dataset.items);
-    root.querySelectorAll('.lumina-compare').forEach(initCompare);
+    root.querySelectorAll('.lumina-compare').forEach(element => initCompare(element, items[0]));
     const flow = region(root, 'coverflow');
     if (flow) {
         initCoverflow(flow);
@@ -49,7 +49,7 @@ export const init = (id) => {
     root.querySelectorAll('.lumina-rows .lumina-tile').forEach((tile, index) => {
         const image = tile.querySelector('img');
         const share = () => {
-            const known = items[index].measured !== false;
+            const known = items[index].measured !== false || !image.naturalWidth;
             const width = known ? items[index].width : image.naturalWidth;
             const height = known ? items[index].height : image.naturalHeight;
             if (width && height) {

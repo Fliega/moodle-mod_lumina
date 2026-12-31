@@ -140,6 +140,7 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-112 The same pages in Arabic or Hebrew: panel and menus are on the other side, *previous* is on the right, the left arrow key goes
       on, pictures and pins stay in their place, and the divider follows the finger.
 - [ ] TP-113 With *less motion* set in the operating system, cards and pictures appear without movement.
+- [ ] TP-114 Before and after in a text, both pictures with a width and no height: the comparison has the proportions of the picture, in the text and in the large view.
 
 ## Real test
 
