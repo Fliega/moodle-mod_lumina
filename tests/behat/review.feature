@@ -1,3 +1,8 @@
+# This file is part of Moodle - https://moodle.org/
+#
+# @copyright  2026 Fliega {@link http://fliega.com}
+# @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
 @mod @mod_lumina
 Feature: Learners review pictures of others
   In order to give and get feedback
