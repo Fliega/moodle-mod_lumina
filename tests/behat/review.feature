@@ -87,3 +87,37 @@ Feature: Learners review pictures of others
     And I am on the "Portraits" "lumina activity" page
     Then I should see "No pictures yet. Be the first to add one."
     And the page should meet accessibility standards
+
+  @javascript
+  Scenario: A finished review still counts after its author has corrected the picture
+    Given the following "mod_lumina > reactions" exist:
+      | picture | user | score | feedback                              |
+      | Orchard | ann  | 4     | The rows lead the eye to the ladder. |
+    And I am on the "Critique" "lumina activity" page logged in as "ben"
+    And I open the Lumina picture "Orchard"
+    When I click on "Edit" "button" in the ".lumina-lightbox" "css_element"
+    And I set the field "Title" in the ".modal.show" "css_element" to "Orchard in May"
+    And I click on "Save changes" "button" in the ".modal.show" "css_element"
+    Then I should see "Waits for the approval of a teacher." in the ".lumina-lightbox" "css_element"
+    And I press the escape key
+    And I am on the "Critique" "lumina activity" page logged in as "ann"
+    And I should see "All done."
+    And I should not see "Orchard"
+
+  @javascript
+  Scenario: Another form asks before it drops a note that is being written
+    Given the following "mod_lumina > notes" exist:
+      | picture   | user | message                 |
+      | Staircase | ben  | Is this the town hall?  |
+      | Staircase | mara | The railing leads well. |
+    And I am on the "Critique" "lumina activity" page logged in as "ann"
+    And I change viewport size to "1366x1000"
+    And I open the Lumina picture "Staircase"
+    And I click on "//div[contains(@class, 'lumina-thread') and contains(., 'town hall')]//button[contains(., 'Reply')]" "xpath_element"
+    And I set the field "Reply" in the ".lumina-noteform" "css_element" to "No, the library"
+    When I click on "//div[contains(@class, 'lumina-thread') and contains(., 'railing')]//button[contains(., 'Reply')]" "xpath_element"
+    And I should see "You have written something that is not saved yet."
+    And I click on "Cancel" "button" in the ".modal.show" "css_element"
+    Then the field "Reply" in the ".lumina-noteform" "css_element" matches value "No, the library"
+    And I click on "Save" "button" in the ".lumina-noteform" "css_element"
+    And I should see "No, the library" in the ".lumina-replies" "css_element"

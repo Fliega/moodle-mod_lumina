@@ -22,15 +22,14 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import ModalForm from 'core_form/modalform';
 import Pending from 'core/pending';
 import {getString} from 'core/str';
 import {renderForPromise, runTemplateJS} from 'core/templates';
 import {init as initCoverflow} from './coverflow';
-import {getLightbox, paintLike} from './lightbox';
+import {getLightbox, openForm, paintLike} from './lightbox';
 import {init as initMasonry} from './masonry';
 import Uploader from './uploader';
-import {call, explain, fill, loadTexts, notify, region} from './util';
+import {call, explain, fill, loadTexts, notify, region, toggleLike} from './util';
 
 /** @type {number} Pictures loaded at once. */
 const PAGE = 24;
@@ -328,12 +327,11 @@ class Gallery {
      * @param {HTMLElement} button
      */
     like(id, button) {
+        const item = this.items.find(entry => entry.id === id);
         this.change(async() => {
-            const answer = await call('toggle_reaction', {cmid: this.cmid, itemid: id, type: 'like'});
-            const item = this.items.find(entry => entry.id === id);
-            item.liked = answer.liked;
-            item.likes = answer.likes;
-            paintLike(button, item);
+            if (await toggleLike(this.cmid, item)) {
+                paintLike(button, item);
+            }
         });
     }
 
@@ -362,23 +360,10 @@ class Gallery {
      * @param {number} id
      */
     reject(id) {
-        const modal = new ModalForm({
-            formClass: 'mod_lumina\\form\\reject_form',
-            args: {cmid: this.cmid, itemid: id},
-            modalConfig: {title: getString('rejectpicture', 'mod_lumina')},
-            saveButtonText: getString('reject', 'mod_lumina'),
-        });
-        modal.addEventListener(modal.events.FORM_SUBMITTED, () => {
+        openForm(this.root, this.texts, 'reject_form', 'rejectpicture', {cmid: this.cmid, itemid: id}, () => {
             this.decided(id);
             this.countPending();
         });
-        modal.addEventListener(modal.events.ERROR, (event) => {
-            event.preventDefault();
-            modal.enableButtons();
-            modal.hide();
-            notify(this.root, explain(this.texts, event.detail), true, this.texts.dismiss);
-        });
-        modal.show();
     }
 
     /**
@@ -388,7 +373,8 @@ class Gallery {
      */
     decided(id) {
         const card = this.grid.querySelector(`[data-lumina-item="${id}"]`);
-        if (this.query.filter !== 'pending') {
+        // The list can have changed while the request was on its way.
+        if (this.query.filter !== 'pending' || !card) {
             this.find({});
             return;
         }
@@ -427,11 +413,11 @@ class Gallery {
      */
     changed(item, all = false) {
         const index = this.items.findIndex(entry => entry.id === item.id);
-        if (index < 0) {
+        const card = this.grid.querySelector(`[data-lumina-item="${item.id}"]`);
+        if (index < 0 || !card) {
             return;
         }
         this.items[index] = item;
-        const card = this.grid.querySelector(`[data-lumina-item="${item.id}"]`);
         if (all) {
             this.change(async() => {
                 card.outerHTML = await this.cards([item]);
@@ -452,7 +438,11 @@ class Gallery {
      * @param {Object} item
      */
     removed(item) {
-        this.items = this.items.filter(entry => entry !== item && entry.id !== item.id);
+        // The large view goes through the same list, so it is changed and not replaced.
+        const index = this.items.findIndex(entry => entry.id === item.id);
+        if (index >= 0) {
+            this.items.splice(index, 1);
+        }
         this.total--;
         this.grid.querySelector(`[data-lumina-item="${item.id}"]`)?.remove();
         this.layout();

@@ -291,4 +291,59 @@ final class responses_test extends \advanced_testcase {
         $this->assertCount(2, $rules->get_custom_rule_descriptions());
         $this->assertSame(['completionupload', 'completioncritique'], $rules->get_available_custom_rules());
     }
+
+    /**
+     * The answer of a teacher to a note of another group is neither shown nor counted, and cannot be answered.
+     */
+    public function test_answer_to_another_group(): void {
+        $record = $this->generator->create_instance(['course' => $this->course->id, 'groupmode' => SEPARATEGROUPS]);
+        $item = $this->item($record, 'teacher');
+        $question = hotspots::add($this->open($record, 'ann'), $item, 20, 30, 'Why is the left side so dark?');
+        $answer = hotspots::add($this->open($record, 'teacher'), $item, 0, 0, 'Ann, look at the window.', $question);
+        $count = fn(string $person): int => (new feed($this->open($record, $person)))->single((int) $item->id)['notes'];
+        $this->assertSame([2, 2, 0], array_map($count, ['ann', 'teacher', 'ben']));
+        $this->assertSame([], hotspots::list($this->open($record, 'ben'), $item));
+        $this->expectExceptionMessage(get_string('error_nonote', 'mod_lumina'));
+        hotspots::add($this->open($record, 'ben'), $item, 0, 0, 'What did Ann ask?', $answer);
+    }
+
+    /**
+     * An author who corrects a word sends the picture back to approval. The reviews written for it still count.
+     */
+    public function test_review_of_a_changed_picture(): void {
+        $record = $this->generator->create_instance([
+            'course' => $this->course->id, 'mode' => 'critique', 'grade' => 10, 'critiquequota' => 1, 'requireapproval' => 1,
+        ]);
+        foreach (['ann', 'ben'] as $name) {
+            $items[$name] = items::moderate($this->open($record, 'teacher'), $this->item($record, $name), items::APPROVED);
+        }
+        $this->review($items['ben'], 'ann');
+        $this->assertSame(10.0, $this->grade($record, 'ann'));
+        $changed = items::update($this->open($record, 'ben'), $items['ben'], ['title' => 'Harbour at dusk'], 0);
+        $this->assertEquals(items::PENDING, $changed->status);
+        // Anything that Ann does next calculates the grade anew.
+        lumina_update_grades($this->open($record, 'ann')->settings, $this->people['ann']->id);
+        $this->assertSame(10.0, $this->grade($record, 'ann'));
+        items::moderate($this->open($record, 'teacher'), $changed, items::REJECTED, 'Not your photo');
+        $this->assertNull($this->grade($record, 'ann'));
+    }
+
+    /**
+     * What people who have left wrote stays readable, without a name once the account is deleted.
+     */
+    public function test_notes_of_people_who_left(): void {
+        global $DB;
+        $record = $this->generator->create_instance(['course' => $this->course->id, 'mode' => 'critique']);
+        $item = $this->item($record, 'ann');
+        $pin = hotspots::add($this->open($record, 'ben'), $item, 5, 5, 'p<0.05 & more');
+        hotspots::add($this->open($record, 'cem'), $item, 0, 0, 'I agree', $pin);
+        $this->review($item, 'ben');
+        delete_user($DB->get_record('user', ['id' => $this->people['ben']->id]));
+        [$note] = hotspots::list($this->open($record, 'ann'), $item);
+        $former = get_string('formerparticipant', 'mod_lumina');
+        $this->assertSame(['p<0.05 & more', $former, ''], [$note['text'], $note['author']['name'], $note['author']['profile']]);
+        $this->assertSame('I agree', $note['replies'][0]['text']);
+        [$review] = \mod_lumina\local\reactions::reviews_of($this->open($record, 'ann'), (int) $item->id);
+        $this->assertSame($former, $review['author']['name']);
+    }
 }

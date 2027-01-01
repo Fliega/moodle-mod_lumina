@@ -40,6 +40,9 @@ class media_processor {
     /** @var int Largest picture that is opened. GD needs about five bytes per pixel, whatever the size of the file */
     public const MAX_PIXELS = 50000000;
 
+    /** @var int Longest edge of a copy. WebP cannot hold more */
+    public const MAX_SIDE = 16383;
+
     /**
      * Prepares the class.
      *
@@ -185,6 +188,10 @@ class media_processor {
      */
     private function write_copy(\GdImage $canvas, int $width, int $quality = 82): string {
         $width = max(1, min($width, imagesx($canvas)));
+        if (imagesy($canvas) * $width / imagesx($canvas) > self::MAX_SIDE) {
+            // A screenshot of a long page is many times as high as it is wide.
+            $width = max(1, (int) floor(self::MAX_SIDE * imagesx($canvas) / imagesy($canvas)));
+        }
         $height = max(1, (int) round(imagesy($canvas) * $width / imagesx($canvas)));
         $copy = imagecreatetruecolor($width, $height);
         imagealphablending($copy, false);

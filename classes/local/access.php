@@ -103,6 +103,9 @@ class access {
     /**
      * Condition for the notes this person sees. A picture of a teacher is open to all groups, the notes on it are not.
      *
+     * An answer is only seen together with the note it belongs to. Else the answer of a teacher to another group would
+     * still be counted, and could be answered by its id.
+     *
      * @param string $alias Alias of the table lumina_hotspots
      * @return array SQL and parameters
      */
@@ -111,7 +114,11 @@ class access {
             return ['1 = 1', []];
         }
         [$sql, $params] = $this->members_sql("$alias.userid", 'accnote');
-        return ["($alias.isinstructorpin = 1 OR $sql)", $params];
+        [$first, $more] = $this->members_sql('accfirst.userid', 'accfirst');
+        $parent = "$alias.parentid IS NULL OR EXISTS (
+            SELECT 1 FROM {lumina_hotspots} accfirst
+             WHERE accfirst.id = $alias.parentid AND (accfirst.isinstructorpin = 1 OR $first))";
+        return ["(($alias.isinstructorpin = 1 OR $sql) AND ($parent))", $params + $more];
     }
 
     /**

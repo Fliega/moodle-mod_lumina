@@ -19,8 +19,8 @@ namespace mod_lumina\local;
 /**
  * What a learner has done in a gallery, and the grade that follows from it.
  *
- * Only approved pictures count, on both sides: the own upload and the pictures reviewed. A grade exists from the moment
- * the upload and the required number of reviews are there. It is taken back if they no longer are, for example because
+ * The own upload counts once it is approved. A review counts as long as its picture is not rejected. A grade exists from the
+ * moment the upload and the required number of reviews are there. It is taken back if they no longer are, for example because
  * a teacher has rejected the picture.
  *
  * @package    mod_lumina
@@ -54,14 +54,15 @@ class progress {
         $key = ['luminaid' => $settings->id, 'userid' => $userid];
         $this->uploads = $DB->count_records('lumina_items', $key + ['status' => items::APPROVED]);
         $this->waiting = $DB->count_records('lumina_items', $key + ['status' => items::PENDING]);
+        // A picture waits again after its author has changed a word. That must not take the work of its reviewers away.
         $sql = "SELECT COUNT(r.id)
                   FROM {lumina_reactions} r
                   JOIN {lumina_items} i ON i.id = r.itemid
-                 WHERE i.luminaid = :gallery AND i.status = :status AND i.userid <> :author
+                 WHERE i.luminaid = :gallery AND i.status <> :status AND i.userid <> :author
                        AND r.userid = :reviewer AND r.reactiontype = :type";
         $this->reviews = $DB->count_records_sql($sql, [
             'gallery' => $settings->id,
-            'status' => items::APPROVED,
+            'status' => items::REJECTED,
             'author' => $userid,
             'reviewer' => $userid,
             'type' => reactions::CRITIQUE,

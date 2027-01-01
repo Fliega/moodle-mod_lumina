@@ -157,14 +157,29 @@ class feed {
             $where[] = '(' . implode(' OR ', $parts) . ')';
         }
         $groupid = (int) ($options['groupid'] ?? 0);
-        // Choosing a group would narrow down who an anonymous entry belongs to.
-        $course = get_course($this->gallery->cm->course);
-        if ($groupid && !$this->gallery->hides_names() && groups_group_visible($groupid, $course, $this->gallery->cm)) {
-            $where[] = 'EXISTS (SELECT 1 FROM {groups_members} chosen
-                WHERE chosen.userid = i.userid AND chosen.groupid = :chosen)';
+        // Choosing a group would narrow down who an anonymous entry belongs to. Own pictures are listed in any case.
+        if ($groupid && $filter !== self::MINE && !$this->gallery->hides_names() && $this->may_choose_group($groupid)) {
+            // With separate groups a learner always has a group chosen. Pictures of teachers must not get lost by that.
+            $where[] = ($access->is_limited_to_groups() ? '(i.foreveryone = 1 OR ' : '(') .
+                'EXISTS (SELECT 1 FROM {groups_members} chosen WHERE chosen.userid = i.userid AND chosen.groupid = :chosen))';
             $params['chosen'] = $groupid;
         }
         return [implode(' AND ', $where), $params];
+    }
+
+    /**
+     * Whether this person may list the pictures of one group: only the groups that the menu of the gallery offers.
+     *
+     * The core function groups_group_visible() accepts every id as long as groups are not separate, also those of groups
+     * with hidden members. The list would then tell who is in such a group.
+     *
+     * @param int $groupid
+     * @return bool
+     */
+    private function may_choose_group(int $groupid): bool {
+        $cm = $this->gallery->cm;
+        return (int) groups_get_activity_groupmode($cm) !== NOGROUPS
+            && array_key_exists($groupid, groups_get_activity_allowed_groups($cm, $this->gallery->userid));
     }
 
     /**

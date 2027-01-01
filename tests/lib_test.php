@@ -149,6 +149,24 @@ final class lib_test extends \advanced_testcase {
     }
 
     /**
+     * The number of a picture from another gallery opens nothing here, and a hidden gallery opens nothing at all.
+     */
+    public function test_pluginfile_elsewhere(): void {
+        [$gallery, , $reviewer, $item] = $this->filled();
+        [, , , $foreign] = $this->filled();
+        $context = \core\context\module::instance($gallery->cmid);
+        $this->setUser($reviewer);
+        [$course, $cm] = get_course_and_cm_from_cmid($gallery->cmid, 'lumina');
+        foreach (\mod_lumina\local\media::AREAS as $area) {
+            $this->assertFalse(lumina_pluginfile($course, $cm, $context, $area, [$foreign->id, 'picture.jpg'], false));
+        }
+        set_coursemodule_visible($gallery->cmid, 0);
+        [$course, $cm] = get_course_and_cm_from_cmid($gallery->cmid, 'lumina');
+        $this->expectException(\moodle_exception::class);
+        lumina_pluginfile($course, $cm, $context, 'image', [$item->id, 'picture.jpg'], false);
+    }
+
+    /**
      * Small facts about the activity.
      */
     public function test_facts(): void {

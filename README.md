@@ -53,14 +53,15 @@ Plugins > Install plugins*, then add the activity *Lumina gallery* to a course. 
 ## Quality
 
 <details>
-<summary>91 unit tests, and a course with 60 learners and 470 pictures. Not tried on real phones or with a full class at once.</summary>
+<summary>99 unit tests, and a course with 60 learners and 470 pictures. Not tried on real phones or with a full class at once.</summary>
 
 <br>
 
-| What | How much (version 1.0.1; the rows marked * were measured with 1.0.0) |
+| What | How much (version 1.0.2; the rows marked * were measured with 1.0.0) |
 |---|---|
-| Unit tests | 91 tests with 355 checks, Moodle 5.3 (PostgreSQL, MariaDB) and 4.5 (PostgreSQL) |
-| Browser tests | 8 scenarios with 123 steps in Firefox on Moodle 5.3; in Chrome with version 1.0.0 |
+| Unit tests | 99 tests with 394 checks, Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Browser tests | 13 scenarios with 222 steps in Chrome on Moodle 4.5 and 5.3, with accessibility checks; in Firefox with version 1.0.1 |
+| JavaScript | 51 tests of the scripts of the page with Node, among them slow, silent and refusing servers |
 | Accessibility * | Automatic WCAG 2.2 AA checks of wall, large view and reviews, within the browser tests |
 | Trial with a full course * | 60 learners, four galleries with 470 pictures, on Moodle 4.5, 5.0 and 5.3 |
 | Speed in this trial * | Pages open in 0.2 to 0.5 seconds for one person (Moodle 4.5 and 5.3). A list needs 7 to 13 database queries, for 24 pictures as well as for 60 |

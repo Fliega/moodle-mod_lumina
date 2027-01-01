@@ -46,6 +46,13 @@ php admin/tool/behat/cli/run.php --tags=@mod_lumina
 php admin/tool/behat/cli/run.php --tags=@mod_lumina --name="Names stay hidden in a blind exhibition"
 ```
 
+The tests of the JavaScript need only Node 22.15 or newer, no Moodle and no other package. From the folder of the plugin, in a clone
+of the repository:
+
+```bash
+node --test 'tests/js/*.test.mjs'
+```
+
 All tests pass without skipped tests. On Moodle 5.x, PHPUnit reports deprecations about annotations in comments. Moodle 4.5
 still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `.github/workflows/ci.yml`.
 
@@ -83,6 +90,10 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
       other tab, come back and choose *Upload*: the pictures arrive.
 - [ ] TP-31 The same, but somebody else logs in. The page does not save anything in their name.
 - [ ] TP-32 After the first upload, the course index shows the gallery as done without a reload of the course.
+- [ ] TP-33 Screenshot 1080 x 20,000 with *full size*: stored whole. *Automatic: test_very_tall*
+- [ ] TP-34 Before/after, network off after the first file, *Upload* again: one card with a divider. *Automatic:
+      uploader.test.mjs*
+- [ ] TP-35 JPEG with a place, last fifth cut off: refused, or stored without the place. *Automatic: test_damaged_photo*
 
 ## Looking and talking
 
@@ -96,6 +107,13 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-46 *Copy link*: it opens the same picture for somebody else, and says so if they may not see it.
 - [ ] TP-47 *Show more* at the end of "Archive": no picture twice, none missing.
 - [ ] TP-48 Picture of a deleted account: "Former participant". *Automatic: test_deleted_person*
+- [ ] TP-49 Begin an answer, *Reply* at another note: the page asks, *Cancel* keeps the text. *Automatic: review.feature*
+- [ ] TP-50 Place a pin, write, move the pin: the text stays. *Automatic: large.test.mjs*
+- [ ] TP-51 Write a note, log out and in again in another tab, *Save*: stored once. *Automatic: gallery.feature*
+- [ ] TP-52 Slideshow, *Delete*, wait ten seconds, agree: the picture of the question is gone, no other. *Automatic:
+      large.test.mjs*
+- [ ] TP-53 Double click on the heart: one like. *Automatic: gallery.test.mjs*
+- [ ] TP-54 Author unenrolled: picture and notes stay readable in an open gallery. *Automatic: test_person_who_left*
 
 ## Reviews and grades
 
@@ -106,6 +124,7 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-64 Grade from stars: 4 and 5 stars give 90 of 100. *Automatic: test_grade_peer*
 - [ ] TP-65 The teacher rejects a picture that was reviewed. The review stops counting for its writer.
 - [ ] TP-66 A learner sees the reviews of the own pictures only.
+- [ ] TP-67 Author corrects a reviewed picture: the reviewer keeps the points. *Automatic: test_review_of_a_changed_picture*
 
 ## Teacher
 
@@ -120,6 +139,9 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
       *Automatic: test_course*
 - [ ] TP-78 Drafts: allow them for the site and the gallery, upload a picture with title and caption, run the ad hoc tasks. The
       author sees the draft, others do not.
+- [ ] TP-79 Separate groups: a learner sees the own group and the teacher's example; the teacher chooses a group. *Automatic:
+      gallery.feature*
+- [ ] TP-80 *Reject* with a reason, network off: the window stays open with the reason. *Automatic: gallery.test.mjs*
 
 ## Refused access
 
@@ -127,6 +149,8 @@ still needs these annotations. Style checks run with `moodle-plugin-ci`, as in `
 - [ ] TP-91 Address of a picture file after logging out: login page.
 - [ ] TP-92 Guest: can look if the course allows it, but sees no buttons to like, write or upload. *Automatic: gallery.feature*
 - [ ] TP-93 Hidden gallery: learners cannot open it, and their old links to pictures do not work.
+- [ ] TP-94 `mod_lumina_fetch_items` with a group of hidden members: same list as without. *Automatic: test_chosen_group*
+- [ ] TP-95 File address with the number of a picture of another gallery: not found. *Automatic: test_pluginfile_elsewhere*
 
 ## Privacy
 

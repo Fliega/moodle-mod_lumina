@@ -84,4 +84,45 @@ class behat_mod_lumina extends behat_base {
             return true;
         });
     }
+
+    /**
+     * Ends the session of a user, as after a long break.
+     *
+     * @When the session of :username ends beside the Lumina gallery
+     * @param string $username
+     */
+    public function the_session_ends(string $username): void {
+        global $DB;
+        \core\session\manager::destroy_user_sessions($DB->get_field('user', 'id', ['username' => $username], MUST_EXIST));
+    }
+
+    /**
+     * Opens the page once more in a second tab, as people do to log in again.
+     *
+     * @When I open the Lumina gallery in a second tab
+     */
+    public function i_open_the_gallery_in_a_second_tab(): void {
+        $this->execute_script("window.open(window.location.href, 'luminasecond');");
+        $this->execute('behat_general::switch_to_window', ['luminasecond']);
+    }
+
+    /**
+     * Writes the codes of galleries into a page, as a teacher does who copies them from the galleries.
+     *
+     * @Given the page :page shows the Lumina galleries :galleries
+     * @param string $page Name or id number
+     * @param string $galleries Names or id numbers, separated by commas
+     */
+    public function the_page_shows_galleries(string $page, string $galleries): void {
+        global $DB;
+        $codes = array_map(
+            function (string $name): string {
+                $cm = $this->get_course_module_for_identifier(trim($name));
+                return '<p>[lumina activity="' . $cm->id . '"]</p>';
+            },
+            explode(',', $galleries)
+        );
+        $id = $this->get_course_module_for_identifier($page)->instance;
+        $DB->set_field('page', 'content', implode('<p>Between</p>', $codes), ['id' => $id]);
+    }
 }
