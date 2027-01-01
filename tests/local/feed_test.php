@@ -146,6 +146,9 @@ final class feed_test extends \advanced_testcase {
         $this->assertSame(['C', 'T'], $this->titles($gallery, 'cem'));
         $this->assertSame(['A', 'B', 'C', 'T'], $this->titles($gallery, 'teacher'));
         $this->assertSame(['A'], $this->titles($gallery, 'teacher', ['groupid' => $first]));
+        // The page always chooses the group of a learner. Pictures of teachers and own ones stay in the list.
+        $this->assertSame(['A', 'T'], $this->titles($gallery, 'ann', ['groupid' => $first]));
+        $this->assertSame(['T'], $this->titles($gallery, 'teacher', ['groupid' => $first, 'filter' => feed::MINE]));
         // Asking for a foreign group brings nothing more.
         $this->assertNotContains('A', $this->titles($gallery, 'ben', ['groupid' => $first]));
         $ben = gallery::from_id((int) $gallery->id, (int) $this->people['ben']->id);
@@ -267,5 +270,51 @@ final class feed_test extends \advanced_testcase {
         $start = $DB->perf_get_reads();
         $this->assertCount(13, $this->page($gallery, 'cem')['items']);
         $this->assertLessThanOrEqual($few + 1, $DB->perf_get_reads() - $start);
+    }
+
+    /**
+     * A group can only be chosen where the menu offers it. Else the list would tell who is in a hidden group.
+     */
+    public function test_chosen_group(): void {
+        $generator = $this->getDataGenerator();
+        $make = function (string $name, string $member, array $more = []) use ($generator): int {
+            $group = $generator->create_group($more + ['courseid' => $this->course->id, 'name' => $name]);
+            $generator->create_group_member(['groupid' => $group->id, 'userid' => $this->people[$member]->id]);
+            return (int) $group->id;
+        };
+        $open = $make('Monday', 'ann');
+        $hidden = $make('Extra time', 'ben', ['visibility' => GROUPS_VISIBILITY_NONE]);
+        $mail = $make('Mailing list', 'ben', ['participation' => 0]);
+        foreach ([NOGROUPS => ['Ann 1', 'Ben 1'], VISIBLEGROUPS => ['Ann 1']] as $mode => $expected) {
+            $gallery = $this->gallery(['groupmode' => $mode]);
+            $this->item($gallery, 'ann', 'Ann 1');
+            $this->item($gallery, 'ben', 'Ben 1');
+            $this->assertSame($expected, $this->titles($gallery, 'cem', ['groupid' => $open]), "Mode $mode");
+            foreach ([$hidden, $mail, 999999] as $wrong) {
+                $this->assertSame(['Ann 1', 'Ben 1'], $this->titles($gallery, 'cem', ['groupid' => $wrong]), "Mode $mode");
+            }
+        }
+    }
+
+    /**
+     * Pictures of people who have left the course stay with their name, for everybody in an open gallery. With separate
+     * groups they are seen by teachers only, since the person is in no group any more.
+     */
+    public function test_person_who_left(): void {
+        $open = $this->gallery();
+        $separate = $this->gallery(['groupmode' => SEPARATEGROUPS]);
+        $group = $this->getDataGenerator()->create_group(['courseid' => $this->course->id]);
+        foreach (['ann', 'ben'] as $name) {
+            groups_add_member($group->id, $this->people[$name]->id);
+        }
+        $this->item($open, 'ann', 'Open');
+        $this->item($separate, 'ann', 'Separate');
+        $this->assertSame(['Separate'], $this->titles($separate, 'ben'));
+        $enrol = enrol_get_plugin('manual');
+        $instances = enrol_get_instances($this->course->id, true);
+        $enrol->unenrol_user(reset($instances), $this->people['ann']->id);
+        $this->assertSame('Ann Sample', $this->page($open, 'ben')['items'][0]['author']['name']);
+        $this->assertSame([], $this->titles($separate, 'ben'));
+        $this->assertSame(['Separate'], $this->titles($separate, 'teacher'));
     }
 }

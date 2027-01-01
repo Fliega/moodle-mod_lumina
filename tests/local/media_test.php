@@ -180,4 +180,33 @@ final class media_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('iso', $clean);
         $this->assertLessThanOrEqual(80, \core_text::strlen($clean['lens']));
     }
+
+    /**
+     * A screenshot of a long page is higher than WebP allows. The copies become narrower instead of failing.
+     */
+    public function test_very_tall(): void {
+        $tall = $this->generator()->picture(['width' => 400, 'height' => 20000, 'type' => 'png']);
+        $media = (new media_processor(true, true))->process($tall);
+        $this->assertSame([400, 20000], [$media->width, $media->height]);
+        [$width, $height] = getimagesize($media->path(media::STAGE));
+        $this->assertLessThanOrEqual(media_processor::MAX_SIDE, $height);
+        $this->assertEqualsWithDelta(400 / 20000, $width / $height, 0.001);
+        $this->assertSame(51, (new media_processor())->process($tall)->width);
+    }
+
+    /**
+     * The name of a file proves nothing, and neither type nor size sent by a browser. A cut photo is refused or stored
+     * without its place.
+     */
+    public function test_damaged_photo(): void {
+        $photo = $this->generator()->photo();
+        $whole = file_get_contents($photo);
+        $path = make_request_directory() . '/cut.jpg';
+        file_put_contents($path, substr($whole, 0, (int) (strlen($whole) * 0.8)));
+        $this->assertNotEmpty(@exif_read_data($path, 'GPS')['GPSLatitude'] ?? null);
+        $media = (new media_processor())->process($path);
+        foreach (media::AREAS as $area) {
+            $this->assertStringNotContainsString('Exif', file_get_contents($media->path($area)));
+        }
+    }
 }

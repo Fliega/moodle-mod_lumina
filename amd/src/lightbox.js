@@ -34,7 +34,7 @@ import {renderForPromise, replaceNodeContents} from 'core/templates';
 import {trapFocus, untrapFocus} from 'core/local/aria/focuslock';
 import {init as initCompare} from './compare';
 import Hotspots from './hotspots';
-import {call, calm, escape, explain, fill, loadTexts, notify, region, toRight} from './util';
+import {call, calm, escape, explain, fill, loadTexts, notify, region, toggleLike, toRight} from './util';
 
 /** @type {number} Largest zoom. */
 const MAX_ZOOM = 6;
@@ -437,6 +437,9 @@ class Lightbox {
                     this.options.more = null;
                 }
             }
+            if (!this.isopen) {
+                return;
+            }
             if (target >= 0 && target < this.items.length) {
                 await this.show(target);
             } else if (this.playing && this.items.length > 1) {
@@ -461,7 +464,7 @@ class Lightbox {
         if (event.key === 'Escape') {
             event.preventDefault();
             if (this.hotspots.placing) {
-                this.leave(() => this.hotspots.stop());
+                this.hotspots.instead(() => this.hotspots.stop());
             } else {
                 this.leave(() => this.close());
             }
@@ -508,18 +511,19 @@ class Lightbox {
                 const hidden = this.canvas.classList.toggle('hides-pins');
                 this.press('togglepins', !hidden);
             },
-            togglecompare: async() => {
+            togglecompare: () => this.leave(async() => {
                 await this.stage(!this.comparing);
                 await this.hotspots.show(this.item, this.options.cmid, this.canvas);
-            },
+            }),
             like: () => this.like(button),
             copylink: () => this.copyLink(),
-            edit: () => this.edit(false),
-            usesuggestion: () => this.edit(true),
+            // These read the picture anew afterwards, which would drop a text that is being typed.
+            edit: () => this.leave(() => this.edit(false)),
+            usesuggestion: () => this.leave(() => this.edit(true)),
             dismisssuggestion: () => this.dismissSuggestion(),
             'delete': () => this.remove(),
-            approve: () => this.approve(),
-            reject: () => this.reject(),
+            approve: () => this.leave(() => this.approve()),
+            reject: () => this.leave(() => this.reject()),
             tag: () => this.leave(() => {
                 this.close();
                 this.options.tag?.(button.dataset.tag);
@@ -566,12 +570,14 @@ class Lightbox {
     /** Starts or ends placing a pin. */
     pin() {
         if (this.hotspots.placing) {
-            this.hotspots.stop();
+            this.hotspots.instead(() => this.hotspots.stop());
             return;
         }
         this.play(false);
-        this.hotspots.start();
-        this.press('pin', true);
+        this.hotspots.instead(() => {
+            this.hotspots.start();
+            this.press('pin', true);
+        });
     }
 
     /**
@@ -603,13 +609,22 @@ class Lightbox {
             return;
         }
         clearInterval(this.playing);
-        this.playing = on ? setInterval(() => this.step(1), SLIDE) : null;
+        this.playing = on ? setInterval(() => this.advance(), SLIDE) : null;
         this.press('play', on);
         this.button('play').querySelector('i').className = `fa ${on ? 'fa-pause' : 'fa-play'}`;
         if (on) {
             this.togglePanel(false);
         }
         this.canvas?.classList.toggle('is-moving', on && !calm());
+    }
+
+    /** Shows the next picture of the slideshow. It waits for open windows, and ends when somebody has typed a text. */
+    advance() {
+        if (this.hotspots.unsaved) {
+            this.play(false);
+        } else if (!document.querySelector('.modal.show')) {
+            this.step(1);
+        }
     }
 
     /** Loads the neighbours, so that the next step is immediate. */
@@ -651,11 +666,10 @@ class Lightbox {
     like(button) {
         const item = this.item;
         this.change(async() => {
-            const answer = await call('toggle_reaction', {cmid: this.options.cmid, itemid: item.id, type: 'like'});
-            item.liked = answer.liked;
-            item.likes = answer.likes;
-            paintLike(button, item);
-            this.options.changed?.(item);
+            if (await toggleLike(this.options.cmid, item)) {
+                paintLike(button, item);
+                this.options.changed?.(item);
+            }
         });
     }
 
@@ -672,34 +686,17 @@ class Lightbox {
     }
 
     /**
-     * Opens a window with a form.
+     * Opens a window with a form for the picture.
      *
      * @param {string} form Name of the class
      * @param {string} title Key of the title
+     * @param {string} message Key of the message after saving
      * @param {Object} args
-     * @param {Function} done
      */
-    openForm(form, title, args, done) {
-        const modal = new ModalForm({
-            formClass: `mod_lumina\\form\\${form}`,
-            args: {cmid: this.options.cmid, itemid: this.item.id, ...args},
-            modalConfig: {title: getString(title, 'mod_lumina')},
-            ...(form === 'reject_form' && {saveButtonText: getString('reject', 'mod_lumina')}),
-        });
-        modal.addEventListener(modal.events.FORM_SUBMITTED, (event) => done(event.detail));
-        // Without this the buttons of the window stay switched off after a lost connection.
-        modal.addEventListener(modal.events.ERROR, (event) => {
-            event.preventDefault();
-            modal.enableButtons();
-            const box = modal.modal.getRoot()[0].querySelector('.modal-body');
-            box.querySelector('.lumina-formerror')?.remove();
-            const message = document.createElement('div');
-            message.className = 'alert alert-danger lumina-formerror';
-            message.setAttribute('role', 'alert');
-            message.textContent = explain(this.texts, event.detail);
-            box.prepend(message);
-        });
-        modal.show();
+    openForm(form, title, message, args = {}) {
+        const item = this.item;
+        openForm(this.root, this.texts, form, title, {cmid: this.options.cmid, itemid: item.id, ...args},
+            () => this.reload(item, this.texts[message]));
     }
 
     /**
@@ -708,44 +705,50 @@ class Lightbox {
      * @param {boolean} suggestion Fill empty fields with the suggestion
      */
     edit(suggestion) {
-        this.openForm('item_form', 'editpicture', {suggestion: suggestion ? 1 : 0}, () => this.reload(this.texts.saved));
+        this.openForm('item_form', 'editpicture', 'saved', {suggestion: suggestion ? 1 : 0});
     }
 
     /** Rejects the picture, with a reason. */
     reject() {
-        this.openForm('reject_form', 'rejectpicture', {}, () => this.reload(this.texts.rejected_done));
+        this.openForm('reject_form', 'rejectpicture', 'rejected_done');
     }
 
     /** Approves the picture. */
     approve() {
+        const item = this.item;
         this.change(async() => {
-            await call('moderate_item', {cmid: this.options.cmid, itemid: this.item.id, approve: true});
-            await this.reload(this.texts.approved);
+            await call('moderate_item', {cmid: this.options.cmid, itemid: item.id, approve: true});
+            await this.reload(item, this.texts.approved);
         });
     }
 
     /** Discards the suggestion. */
     dismissSuggestion() {
+        const item = this.item;
         this.change(async() => {
-            await call('dismiss_suggestion', {cmid: this.options.cmid, itemid: this.item.id});
-            this.item.suggestion = null;
+            await call('dismiss_suggestion', {cmid: this.options.cmid, itemid: item.id});
+            item.suggestion = null;
             await this.details();
         });
     }
 
     /**
-     * Reads the picture anew after a change.
+     * Reads a picture anew after a change. The person may have moved on to another one meanwhile.
      *
+     * @param {Object} item
      * @param {string} message
      * @returns {Promise}
      */
-    reload(message) {
+    reload(item, message) {
         return this.change(async() => {
-            const answer = await call('fetch_items', {cmid: this.options.cmid, itemid: this.item.id});
-            if (answer.items.length) {
-                this.items[this.index] = answer.items[0];
-                await this.show(this.index);
-                this.options.changed?.(this.item, true);
+            const answer = await call('fetch_items', {cmid: this.options.cmid, itemid: item.id});
+            const index = this.items.indexOf(item);
+            if (answer.items.length && index >= 0) {
+                this.items[index] = answer.items[0];
+                if (index === this.index && this.isopen) {
+                    await this.show(index);
+                }
+                this.options.changed?.(answer.items[0], true);
             }
             notify(this.root, message, false, this.texts.dismiss);
         });
@@ -753,24 +756,28 @@ class Lightbox {
 
     /** Deletes the picture after a question. */
     async remove() {
+        const item = this.item;
         try {
-            await deleteCancelPromise(getString('delete'), escape(fill(this.texts, 'delete_confirm', this.item.title)));
+            await deleteCancelPromise(getString('delete'), escape(fill(this.texts, 'delete_confirm', item.title)));
         } catch (error) {
             return;
         }
         this.change(async() => {
-            const item = this.item;
             await call('delete_item', {cmid: this.options.cmid, itemid: item.id});
-            this.items.splice(this.index, 1);
+            const shown = this.item;
+            this.items.splice(this.items.indexOf(item), 1);
             this.options.removed?.(item);
-            if (this.items.length) {
+            if (shown !== item) {
+                this.index = this.items.indexOf(shown);
+            } else if (this.items.length) {
                 await this.show(Math.min(this.index, this.items.length - 1));
-                notify(this.root, this.texts.deleted, false, this.texts.dismiss);
             } else {
                 this.items.push(item);
                 this.close();
                 this.items.pop();
+                return;
             }
+            notify(this.root, this.texts.deleted, false, this.texts.dismiss);
         });
     }
 }
@@ -789,6 +796,44 @@ export const paintLike = (button, item) => {
     button.setAttribute('aria-pressed', item.liked ? 'true' : 'false');
     button.querySelector('i').className = `fa ${item.liked ? 'fa-heart' : 'fa-heart-o'}`;
     region(button, 'likes').textContent = item.likes;
+};
+
+/**
+ * Opens a window with a form of the plugin. After a failed request it stays open with the reason, and with the typed text.
+ *
+ * @param {HTMLElement} root Gallery or large view, shows the message if not even the form could be loaded
+ * @param {Object} texts
+ * @param {string} form Name of the class
+ * @param {string} title Key of the title
+ * @param {Object} args
+ * @param {Function} done
+ */
+export const openForm = (root, texts, form, title, args, done) => {
+    const modal = new ModalForm({
+        formClass: `mod_lumina\\form\\${form}`,
+        args,
+        modalConfig: {title: getString(title, 'mod_lumina')},
+        ...(form === 'reject_form' && {saveButtonText: getString('reject', 'mod_lumina')}),
+    });
+    modal.addEventListener(modal.events.FORM_SUBMITTED, () => done());
+    // Without this the buttons of the window stay switched off after a lost connection.
+    modal.addEventListener(modal.events.ERROR, (event) => {
+        event.preventDefault();
+        modal.enableButtons();
+        if (!modal.getFormNode()) {
+            modal.modal.hide();
+            notify(root, explain(texts, event.detail), true, texts.dismiss);
+            return;
+        }
+        const box = modal.modal.getRoot()[0].querySelector('.modal-body');
+        box.querySelector('.lumina-formerror')?.remove();
+        const message = document.createElement('div');
+        message.className = 'alert alert-danger lumina-formerror';
+        message.setAttribute('role', 'alert');
+        message.textContent = explain(texts, event.detail);
+        box.prepend(message);
+    });
+    modal.show();
 };
 
 /**

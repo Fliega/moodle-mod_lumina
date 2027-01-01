@@ -137,7 +137,10 @@ export default class Hotspots {
             average: this.reviews.length ? (sum / this.reviews.length).toFixed(1) : '',
         });
         if (this.item === item) {
+            // The panel is drawn anew after each change. Texts that are being written must survive that.
+            const draft = this.draft();
             replaceNodeContents(this.panel, html, js);
+            this.restore(draft);
         }
     }
 
@@ -218,14 +221,23 @@ export default class Hotspots {
     }
 
     /**
+     * Whether a note is being written.
+     *
+     * @returns {boolean}
+     */
+    get writing() {
+        const note = this.panel.querySelector('#lumina-notetext');
+        return Boolean(note && note.value.trim() !== note.defaultValue.trim());
+    }
+
+    /**
      * Whether a form holds text that has not been saved.
      *
      * @returns {boolean}
      */
     get unsaved() {
-        const note = this.panel.querySelector('#lumina-notetext');
         const review = this.panel.querySelector('#lumina-feedback');
-        return Boolean((note && note.value.trim() !== note.defaultValue.trim())
+        return Boolean(this.writing
             || (review && review.value.trim() !== (this.item?.myfeedback ?? '').trim()));
     }
 
@@ -233,11 +245,30 @@ export default class Hotspots {
     async compose() {
         this.hooks.hint('');
         this.hooks.openpanel();
-        await this.form(this.panel.querySelector('.lumina-notes h3'), this.texts.note_question, '', {
-            action: 'add',
-            x: Number(this.cross.dataset.x),
-            y: Number(this.cross.dataset.y),
-        });
+        const args = {action: 'add', x: Number(this.cross.dataset.x), y: Number(this.cross.dataset.y)};
+        if (this.writing && this.args.action === 'add') {
+            // The pin was only moved. What is typed already belongs to the new place.
+            this.args = args;
+            this.panel.querySelector('#lumina-notetext').focus({preventScroll: true});
+            return;
+        }
+        await this.instead(() => this.form(this.panel.querySelector('.lumina-notes h3'), this.texts.note_question, '', args));
+    }
+
+    /**
+     * Opens another form in place of the present one, after a question if a note is being written.
+     *
+     * @param {Function} next
+     */
+    async instead(next) {
+        if (this.writing) {
+            try {
+                await deleteCancelPromise(this.texts.discard, this.texts.discard_question, this.texts.discard);
+            } catch (error) {
+                return;
+            }
+        }
+        await next();
     }
 
     /** Ends placing a pin and closes the form. */
@@ -289,7 +320,7 @@ export default class Hotspots {
             if (form.dataset.luminaRegion === 'review') {
                 await this.sendReview(form);
             } else {
-                await this.sendNote(form.elements.text.value);
+                await this.sendNote(form);
             }
         } catch (error) {
             // The text stays in the form, so it can be sent again.
@@ -302,19 +333,18 @@ export default class Hotspots {
     /**
      * Saves a note or an answer.
      *
-     * @param {string} text
+     * @param {HTMLFormElement} form
      */
-    async sendNote(text) {
+    async sendNote(form) {
         const {item, args} = this;
-        const answer = await call('manage_hotspot', {cmid: this.cmid, itemid: item.id, ...args, text});
+        const answer = await call('manage_hotspot', {cmid: this.cmid, itemid: item.id, ...args, text: form.elements.text.value});
         if (this.item !== item) {
             return;
         }
-        // The list comes new from the server. A review that is being written must survive that.
-        const draft = this.draft();
-        this.stop();
+        if (form.isConnected) {
+            this.stop();
+        }
         await this.take(answer);
-        this.restore(draft);
         notify(this.root, '');
         const id = args.action === 'add' ? Math.max(...this.pins.map(pin => pin.id)) : 0;
         const pin = this.pins.find(entry => entry.id === (id || args.id) || entry.replies.some(reply => reply.id === args.id));
@@ -326,25 +356,41 @@ export default class Hotspots {
     }
 
     /**
-     * The review as typed so far.
+     * The texts as typed so far.
      *
-     * @returns {Object|null}
+     * @returns {Object}
      */
     draft() {
-        const form = region(this.panel, 'review');
-        return form ? {score: form.elements.score.value, feedback: form.elements.feedback.value} : null;
+        const review = region(this.panel, 'review');
+        const note = region(this.panel, 'noteform');
+        return {
+            review: review && {score: review.elements.score.value, feedback: review.elements.feedback.value},
+            note,
+            focus: note?.contains(document.activeElement) ? document.activeElement : null,
+        };
     }
 
     /**
-     * Puts a typed review back into the form.
+     * Puts typed texts back: the review into its form, and the form of a note to its place.
      *
-     * @param {Object|null} draft
+     * @param {Object} draft
      */
     restore(draft) {
+        const {review, note, focus} = draft;
         const form = region(this.panel, 'review');
-        if (form && draft) {
-            form.elements.score.value = draft.score;
-            form.elements.feedback.value = draft.feedback;
+        if (form && review) {
+            form.elements.score.value = review.score;
+            form.elements.feedback.value = review.feedback;
+        }
+        if (note) {
+            const {action, id} = this.args;
+            const place = {
+                reply: `[data-thread="${id}"] [data-lumina-action="reply"]`,
+                change: `[data-note="${id}"]`,
+            }[action];
+            // If somebody has deleted the note meanwhile, the text stays at the top, where it can be copied.
+            ((place && this.panel.querySelector(place)) ?? this.panel.querySelector('.lumina-notes h3')).after(note);
+            focus?.focus({preventScroll: true});
         }
     }
 
@@ -390,13 +436,13 @@ export default class Hotspots {
                 this.select(Number(button.dataset.pin), 'thread');
                 return true;
             case 'reply':
-                this.form(button, this.texts.reply, '', {action: 'reply', id: Number(thread.dataset.thread)});
+                this.instead(() => this.form(button, this.texts.reply, '', {action: 'reply', id: Number(thread.dataset.thread)}));
                 return true;
             case 'changenote':
-                this.form(note, this.texts.note_question, region(note, 'notetext').textContent, {
+                this.instead(() => this.form(note, this.texts.note_question, region(note, 'notetext').textContent, {
                     action: 'change',
                     id: Number(note.dataset.note),
-                });
+                }));
                 return true;
             case 'cancelnote':
                 this.stop();
@@ -415,17 +461,18 @@ export default class Hotspots {
      * @param {number} id
      */
     async remove(id) {
+        const {item, cmid} = this;
         try {
             await deleteCancelPromise(getString('delete'), this.texts.deletenote_confirm);
         } catch (error) {
             return;
         }
         const pending = new Pending('mod_lumina/hotspots:remove');
-        const item = this.item;
         try {
-            const draft = this.draft();
-            await this.take(await call('manage_hotspot', {cmid: this.cmid, itemid: item.id, action: 'delete', id}));
-            this.restore(draft);
+            const answer = await call('manage_hotspot', {cmid, itemid: item.id, action: 'delete', id});
+            if (this.item === item) {
+                await this.take(answer);
+            }
             this.root.querySelector('[data-lumina-region="panel"]').focus({preventScroll: true});
         } catch (error) {
             notify(this.root, explain(this.texts, error), true, this.texts.dismiss);

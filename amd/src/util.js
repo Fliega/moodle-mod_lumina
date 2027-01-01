@@ -45,6 +45,9 @@ const SESSION_ERRORS = ['servicerequireslogin', 'invalidsesskey', 'requirelogine
 
 let texts = null;
 
+/** @type {Set<number>} Pictures whose like is on its way. */
+const liking = new Set();
+
 /**
  * Loads all texts once.
  *
@@ -72,15 +75,20 @@ export const fill = (all, key, value = '') => all[key].split('{$a}').join(value)
  * The key stands in every page. It is only taken over if the same person has logged in: on a shared computer, a text must
  * not be saved in the name of the next person.
  *
+ * @param {string} used Key of the request that failed
  * @returns {Promise<boolean>} Whether there is a new key
  */
-const renewKey = async() => {
+const renewKey = async(used) => {
+    if (Config.sesskey !== used) {
+        // Another request that failed at the same moment was quicker.
+        return true;
+    }
     try {
         const response = await fetch(window.location.href, {credentials: 'same-origin', signal: AbortSignal.timeout(TIMEOUT)});
         const page = await response.text();
         const key = page.match(/"sesskey":"(\w+)"/)?.[1];
         const user = page.match(/"userId":(\d+)/)?.[1];
-        if (!key || key === Config.sesskey || Number(user) !== Number(Config.userId)) {
+        if (!key || key === used || Number(user) !== Number(Config.userId)) {
             return false;
         }
         Config.sesskey = key;
@@ -97,10 +105,11 @@ const renewKey = async() => {
  * @returns {Promise<Object>}
  */
 export const withSession = async(request) => {
+    const used = Config.sesskey;
     try {
         return await request();
     } catch (error) {
-        if (!SESSION_ERRORS.includes(error?.errorcode) || !await renewKey()) {
+        if (!SESSION_ERRORS.includes(error?.errorcode) || !await renewKey(used)) {
             throw error;
         }
         return request();
@@ -118,6 +127,28 @@ export const withSession = async(request) => {
 export const call = (name, args) => withSession(
     () => Ajax.call([{methodname: `mod_lumina_${name}`, args}], true, true, true, TIMEOUT)[0]
 );
+
+/**
+ * Likes a picture, or takes the like back. A double click counts once.
+ *
+ * @param {number} cmid
+ * @param {Object} item Gets the new state
+ * @returns {Promise<boolean>} Whether something has changed
+ */
+export const toggleLike = async(cmid, item) => {
+    if (liking.has(item.id)) {
+        return false;
+    }
+    liking.add(item.id);
+    try {
+        const answer = await call('toggle_reaction', {cmid, itemid: item.id, type: 'like'});
+        item.liked = answer.liked;
+        item.likes = answer.likes;
+        return true;
+    } finally {
+        liking.delete(item.id);
+    }
+};
 
 /**
  * Sentence for people about a failed request.

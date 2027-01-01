@@ -56,7 +56,7 @@ To show pictures of a gallery in a page or a forum post, install the
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL, MariaDB and MySQL 8.4 (tested) |
-| Release | 1.0.0 (stable) |
+| Release | 1.0.2 (stable) |
 | Dependencies | None |
 
 The PHP extension GD is needed, as for Moodle itself. If it can write WebP, previews are stored in this smaller format.

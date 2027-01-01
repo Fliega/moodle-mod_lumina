@@ -279,9 +279,16 @@ export default class Uploader {
         this.busy = true;
         this.refresh();
         for (const row of this.rows.filter(entry => !entry.sent)) {
-            // The first file of a pair is the "before" of the second.
-            const before = pair && last ? last.id : 0;
-            last = await this.sendRow(row, before) ?? last;
+            if (pair && last) {
+                // The first file of a pair is the "before" of the second, also when that one has to be sent again.
+                row.before = last.id;
+            }
+            const item = await this.sendRow(row, row.before ?? 0);
+            last = item ?? last;
+            if (pair && !item) {
+                // Without its first file the second would arrive as a single picture.
+                break;
+            }
         }
         this.busy = false;
         const failed = this.rows.filter(row => !row.sent);
